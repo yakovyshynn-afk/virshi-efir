@@ -141,7 +141,7 @@ pre.sample{white-space:pre-wrap;background:var(--soft);border-radius:6px;padding
   nav{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:2px}
   nav button{padding:6px 4px;font-size:15px}
   .chips button{padding:6px 11px}
-  #status{margin-left:0;width:100%}
+  #status{margin-left:0;flex:1}
   .a-hint{display:none}
   #a-scroll{padding:0 14px}
   #a-note{position:absolute;left:0;right:0;bottom:0;top:45%;width:auto;border-left:0;border-top:1px solid var(--a-line)}
@@ -160,7 +160,7 @@ pre.sample{white-space:pre-wrap;background:var(--soft);border-radius:6px;padding
     <button type="button" data-view="queue">Ефір <span id="qcount"></span></button>
     <button type="button" data-view="notes">Нотатки</button>
     <button type="button" data-view="authors">Кого читати</button>
-    <button type="button" data-view="backup">Копія</button>
+    <button type="button" data-view="backup">Пристрої</button>
   </nav>
   <div id="status" role="status">Підключаю сховище…</div>
 </header>
@@ -294,10 +294,20 @@ pre.sample{white-space:pre-wrap;background:var(--soft);border-radius:6px;padding
 </section>
 
 <section id="v-backup" class="page stack" hidden>
+  <div id="sync" class="stack" hidden>
+    <h2>Синхронізація</h2>
+    <p id="sync-off">Щоб вірші, нотатки й список ефіру були спільними, відкрийте тут своє особисте посилання.</p>
+    <div id="sync-on" class="stack" hidden>
+      <p>Відкрийте особисте посилання на іншому пристрої, і записи там будуть ті самі. Хто має це посилання, той бачить і змінює ваші записи.</p>
+      <div class="row"><button type="button" class="primary" id="s-copy">Скопіювати посилання</button><button type="button" id="s-now">Синхронізувати зараз</button><button type="button" id="s-out">Від’єднати пристрій</button></div>
+      <p class="mute">Після від’єднання записи лишаться на цьому пристрої.</p>
+    </div>
+    <p id="s-msg" class="mute" role="status"></p>
+  </div>
   <h2>Резервна копія</h2>
   <p>У копії ваші вірші, нотатки, позначки, список на ефір і налаштування.</p>
   <div class="row"><button type="button" class="primary" id="b-copy">Скопіювати копію</button><button type="button" id="b-save" hidden>Зберегти файлом</button></div>
-  <p class="mute">Щоб перенести все на інший пристрій: збережіть копію тут, відкрийте цю сторінку там і відновіть її нижче.</p>
+  <p class="mute">Копія стане в пригоді, якщо синхронізація недоступна: збережіть її тут і відновіть на іншому пристрої.</p>
   <p class="mute" id="b-msg" role="status"></p>
   <textarea id="b-out" rows="6" readonly aria-label="Текст копії" hidden></textarea>
   <h3>Відновити</h3>
@@ -1700,11 +1710,14 @@ const el=(tag,props,...kids)=>{const n=document.createElement(tag);if(props)for(
 const uid=()=>Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);
 const copy=v=>v===undefined||v===null?v:JSON.parse(JSON.stringify(v));
 
+/* публічна адреса й публічний ключ: записи віддає лише особисте посилання з ключем, ключ перевіряє сама база */
+const CLOUD={url:"https://eyucvppoarhzdegghvro.supabase.co",key:"sb_publishable_8AaM6U47DCL0tiP-ADLvOg_E7zcogzX"};
 /* ---------- сховище ---------- */
 const store=(()=>{
   const base={},over={},queues=new Map(),failed=new Map(),ready={},open={};
   const read=new Set();
   COLS.forEach(c=>{base[c]=new Map();over[c]=new Map();ready[c]=new Promise(r=>open[c]=()=>{read.add(c);r();});});
+  let cloud=null;
   let mode="loading",backend=null,busy=0,saved=false,slow=false,seq=0;
   const listeners=[];
   const emit=()=>{status();listeners.forEach(f=>f());};
@@ -1721,6 +1734,7 @@ const store=(()=>{
     else if(mode==="loading"){text=busy?"Ще не збережено, чекаю сховище…":slow?"Сховище довго не відповідає":"Підключаю сховище…";}
     else if(busy)text=[...queues.keys()].some(k=>!read.has(k.split("/")[0]))?"Ще не збережено, чекаю сховище…":"Зберігається…";
     else if(mode==="memory"){text="Без збереження";bad=true;}
+    else if(cloud)[text,bad]=cloud.label();
     else text=saved?"Збережено "+where:"Записи зберігаються "+where;
     if(!warn){
       if(mode==="local"&&window.claude)warn="Хмарне сховище недоступне. Записи лишаться тільки в цьому браузері, зробіть копію.";
@@ -1769,7 +1783,7 @@ const store=(()=>{
       return new Map();
     };
     COLS.forEach(c=>{if(ok)base[c]=load(c);open[c]();});
-    window.addEventListener("storage",e=>{const c=(e.key||"").slice(P.length);if(COLS.includes(c)){base[c]=load(c);emit();}});
+    window.addEventListener("storage",e=>{const c=(e.key||"").slice(P.length);if(cloud&&c==="key")cloud.reload();if(COLS.includes(c)){base[c]=load(c);emit();}});
     mode=ok?"local":"memory";
     backend={async write(col,id,value){
       if(!ok)throw new Error("localStorage недоступний");
@@ -1777,7 +1791,110 @@ const store=(()=>{
       const m=load(col);
       if(value===null)m.delete(id);else m.set(id,value);
       localStorage.setItem(P+col,JSON.stringify(Object.fromEntries(m)));
+      if(cloud)cloud.mark(col,id,value);
     }};
+    if(ok&&!window.claude)cloud=makeCloud(P,load,broken);
+  }
+  /* Синхронізація: усе спершу лягає в браузер, а в чергу «outbox» іде те, чого сервер ще не бачив.
+     Налаштування ефіру не синхронізуються: розмір тексту на ноутбуці й телефоні різний. */
+  function makeCloud(P,load,broken){
+    const SYNC=COLS.filter(c=>c!=="settings");
+    const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(P+k))??d;}catch(e){return d;}};
+    const put=(k,v)=>v===null?localStorage.removeItem(P+k):localStorage.setItem(P+k,JSON.stringify(v));
+    const fromLink=(location.hash.match(/^#k=([\w-]{40,})$/)||[])[1]||null;
+    let key=get("key",null),state="out",running=false,again=false,timer=0,last=0;
+    const foreign=!!(key&&fromLink&&key!==fromLink);
+    if(!key&&fromLink){key=fromLink;put("key",key);}
+    if(key)state="idle";
+    const set=x=>{if(state!==x){state=x;emit();}};
+    const waiting=()=>Object.keys(get("outbox",{})).length;
+    const err=(status,message)=>Object.assign(new Error(message||"HTTP "+status),{status});
+    async function api(name,args){
+      const res=await fetch(CLOUD.url+"/rest/v1/rpc/"+name,{method:"POST",signal:AbortSignal.timeout(20000),headers:{apikey:CLOUD.key,"Content-Type":"application/json"},body:JSON.stringify({p_key:key,...args})});
+      const body=await res.json().catch(()=>null);
+      if(!res.ok)throw err(res.status,body&&body.message);
+      return body;
+    }
+    function apply(rows){
+      const out=get("outbox",{});let changed=false;
+      SYNC.forEach(c=>{
+        const mine=rows.filter(r=>r.col===c&&!out[c+"/"+r.id]);
+        if(!mine.length||broken.has(c))return;
+        const m=load(c);let hit=false;
+        mine.forEach(r=>{
+          if(r.value===null){if(m.delete(r.id))hit=true;}
+          else if(!m.has(r.id)||!same(m.get(r.id),r.value)){m.set(r.id,r.value);hit=true;}
+        });
+        if(hit){localStorage.setItem(P+c,JSON.stringify(Object.fromEntries(m)));base[c]=m;changed=true;}
+      });
+      if(changed)emit();
+    }
+    async function pull(all){
+      const seen=new Set();let from=all?null:get("cursor",null);
+      if(from)from=new Date(Date.parse(from)-10000).toISOString();
+      for(;;){
+        const rows=await api("sync_pull",{p_since:from});
+        apply(rows);rows.forEach(r=>seen.add(r.col+"/"+r.id));
+        if(rows.length){from=rows[rows.length-1].updated_at;put("cursor",from);}
+        if(rows.length<500)return seen;
+      }
+    }
+    async function push(){
+      for(;;){
+        const part=Object.entries(get("outbox",{})).slice(0,50);
+        if(!part.length)return;
+        const rows=await api("sync_push",{p_rows:part.map(([k,o])=>{const i=k.indexOf("/");return{col:k.slice(0,i),id:k.slice(i+1),value:o.v,changed_at:o.t};})});
+        const out=get("outbox",{});
+        part.forEach(([k,o])=>{if(out[k]&&out[k].t===o.t)delete out[k];});
+        put("outbox",out);apply(rows);
+      }
+    }
+    async function sync(){
+      clearTimeout(timer);
+      if(!key)return;
+      if(running){again=true;return;}
+      running=true;if(waiting())status();
+      try{
+        if(get("merged",null)!==key){
+          const there=await pull(true),out=get("outbox",{});
+          SYNC.forEach(c=>load(c).forEach((v,id)=>{const k=c+"/"+id;if(!there.has(k)&&!out[k])out[k]={v,t:v.updatedAt||Date.now()};}));
+          put("outbox",out);put("merged",key);
+        }
+        await push();await pull(false);
+        last=Date.now();state="idle";
+      }catch(e){
+        state=e.status===403?"expired":e.status&&e.status<500?"error":"offline";
+        if(state!=="offline")console.warn("Синхронізація не вдалася",e.message);
+      }
+      running=false;status();paint();
+      if(again){again=false;later(300);}
+    }
+    const later=ms=>{clearTimeout(timer);timer=setTimeout(sync,ms);};
+    const paint=()=>paintSync({on:!!key,foreign,link:location.origin+location.pathname+"#k="+key,state,waiting:waiting(),last});
+    setInterval(()=>{if(!document.hidden)sync();},10000);
+    addEventListener("hashchange",()=>{if(/^#k=/.test(location.hash))location.reload();});
+    addEventListener("online",sync);addEventListener("focus",sync);
+    document.addEventListener("visibilitychange",()=>setTimeout(sync,0));
+    setTimeout(()=>{paint();sync();},0);
+    return{
+      sync,
+      mark(col,id,value){
+        if(!SYNC.includes(col))return;
+        const out=get("outbox",{}),k=col+"/"+id;
+        out[k]={v:value,t:Math.max(Date.now(),(out[k]?.t||0)+1)};put("outbox",out);
+        if(key)later(700);
+      },
+      reload(){key=get("key",null);state=key?"idle":"out";status();paint();sync();},
+      leave(){key=null;put("key",null);history.replaceState(null,"",location.pathname);set("out");paint();},
+      label(){
+        const n=waiting();
+        if(state==="expired")return["Посилання більше не діє",true];
+        if(!key)return["Лише в цьому браузері",false];
+        if(state==="error")return["Синхронізація не вдалася",true];
+        if(state==="offline")return[n?"Немає зв’язку, збережено тут":"Немає зв’язку",false];
+        return[n?"Синхронізую…":last?"Синхронізовано":"Підключаюся…",false];
+      }
+    };
   }
   function dbBackend(db,userId){
     const root="data/users/"+userId;
@@ -1818,6 +1935,7 @@ const store=(()=>{
     set:(col,id,v)=>write(col,id,v),
     del:(col,id)=>write(col,id,null),
     retry(){[...failed.values()].forEach(([c,id])=>{const op=over[c].get(id);if(op)write(c,id,op.value);});},
+    cloud:()=>cloud,
     pending:()=>busy>0||failed.size>0,
     onChange:f=>listeners.push(f)
   };
@@ -2453,6 +2571,26 @@ addEventListener("keydown",e=>{
   e.preventDefault();
 });
 addEventListener("keyup",e=>{if(air.open&&e.code==="Space"&&!e.target.matches?.("input,textarea"))e.preventDefault();});
+
+/* ---------- синхронізація ---------- */
+let shareLink="";
+function paintSync(c){
+  $("sync").hidden=false;$("sync-off").hidden=c.on;$("sync-on").hidden=!c.on;
+  if(!c.on)return;
+  shareLink=c.link;
+  $("s-msg").textContent=c.foreign?"Цей пристрій уже під’єднано до іншого посилання. Спершу від’єднайте його, тоді відкрийте нове."
+    :c.state==="expired"?"Це посилання більше не діє. Записи збережено тут."
+    :c.state==="offline"?"Немає зв’язку. Чекають відправлення: "+c.waiting+"."
+    :c.state==="error"?"Сервер не прийняв зміни. Чекають відправлення: "+c.waiting+". Записи збережено тут."
+    :c.last?"Востаннє синхронізовано о "+new Date(c.last).toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"})+".":"Синхронізую…";
+}
+$("s-copy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(shareLink);$("s-msg").textContent="Посилання скопійовано.";}
+  catch(e){$("s-msg").textContent=shareLink;}
+});
+$("s-now").addEventListener("click",()=>{$("s-msg").textContent="Синхронізую…";store.cloud().sync();});
+$("s-out").addEventListener("click",()=>{store.cloud().leave();$("s-msg").textContent="Пристрій від’єднано.";});
+if(!window.claude&&"serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 /* ---------- загальне ---------- */
 function show(v){
