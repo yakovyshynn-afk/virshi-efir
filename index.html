@@ -1,0 +1,2559 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Вірші для ефіру</title>
+<meta name="claude:search" content="Особиста читалка віршів і суфлер для прямих ефірів. Бібліотека, власні вірші, нотатки, список на ефір, режим читання з автопрокручуванням. Personal poetry prompter in Ukrainian.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f6; --panel:#ffffff; --ink:#14191f; --mute:#56616d; --line:#d5dbe1; --soft:#e8ecef;
+  --accent:#0b6470; --on-accent:#ffffff; --live:#c0182f; --on-live:#ffffff; --warn-bg:#fff0c2; --warn-ink:#4d3600;
+  --ui:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --verse:"Literata",Georgia,"Times New Roman",serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1317; --panel:#171d23; --ink:#e8edf1; --mute:#9aa7b3; --line:#2c353e; --soft:#222a32;
+    --accent:#6cc8d3; --on-accent:#06252a; --live:#ef4b5f; --on-live:#1d0307; --warn-bg:#44350a; --warn-ink:#ffe39a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1317; --panel:#171d23; --ink:#e8edf1; --mute:#9aa7b3; --line:#2c353e; --soft:#222a32;
+  --accent:#6cc8d3; --on-accent:#06252a; --live:#ef4b5f; --on-live:#1d0307; --warn-bg:#44350a; --warn-ink:#ffe39a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--ui);overflow-x:hidden}
+body.on-air{overflow:hidden}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+button.live{background:var(--live);border-color:var(--live);color:var(--on-live);font-weight:600}
+button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+input,textarea,select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+textarea{resize:vertical;line-height:1.5}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+a{color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h2{font-size:22px}
+h3{font-size:17px}
+p{margin:0}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:12px}
+label.field{display:flex;flex-direction:column;gap:4px;font-weight:500;font-size:14px}
+
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:18px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{border-color:transparent;background:transparent;padding:8px 12px}
+nav button[aria-current="page"]{background:var(--soft);font-weight:700}
+#status{font-size:13px;color:var(--mute);margin-left:auto}
+#status.bad{color:var(--live);font-weight:600}
+.banner{background:var(--warn-bg);color:var(--warn-ink);padding:10px 16px;font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.page{max-width:780px;margin:0 auto}
+
+.library{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:24px;align-items:start}
+.filters{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border-radius:22px;padding:6px 14px;font-size:14px}
+#list{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+#list li{border-bottom:1px solid var(--line)}
+#list button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:transparent;padding:12px 10px}
+#list button[aria-current="true"]{background:var(--panel);box-shadow:inset 3px 0 0 var(--accent)}
+#list b{display:block;font-family:var(--verse);font-weight:600;font-size:17px;overflow-wrap:anywhere}
+#list span{display:block;font-size:13px;color:var(--mute)}
+#detail{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,4vw,48px);min-width:0}
+#back{display:none}
+.verse{font-family:var(--verse);font-size:clamp(18px,2.2vw,22px);line-height:1.65;white-space:pre-wrap;overflow-wrap:break-word;margin:28px 0}
+.title{font-family:var(--verse);font-size:clamp(24px,3.4vw,34px);font-weight:600;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags span{font-size:13px;background:var(--soft);border-radius:4px;padding:2px 8px}
+.confirm{border:2px solid var(--live);border-radius:8px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+.items{list-style:none;padding:0;margin:0}
+.items>li{border-bottom:1px solid var(--line);padding:12px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.items .grow{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.preview{font-family:var(--verse);white-space:pre-wrap;max-height:160px;overflow:auto;background:var(--soft);border-radius:6px;padding:10px;margin-top:8px;overflow-wrap:break-word}
+pre.sample{white-space:pre-wrap;background:var(--soft);border-radius:6px;padding:10px;margin:0;font-size:14px}
+.author{border-top:1px solid var(--line);padding:20px 0}
+.author ul{list-style:none;padding:0;margin:10px 0 0}
+.author li{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 0}
+.author li>div{flex:1 1 220px;min-width:0}
+
+#toasts{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{pointer-events:auto;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;max-width:520px;min-height:52px}
+.toast button{color:var(--ink);background:var(--bg)}
+
+#air{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;height:100vh;height:100dvh;
+  --a-bg:#07090b;--a-ink:#f2f4f5;--a-mute:#98a4af;--a-line:#2a323a;--a-panel:#12171c;background:var(--a-bg);color:var(--a-ink)}
+#air[data-bg="light"]{--a-bg:#fdfdfd;--a-ink:#0b0e11;--a-mute:#55606b;--a-line:#ccd3da;--a-panel:#f0f2f4}
+#air button{background:var(--a-panel);border-color:var(--a-line);color:var(--a-ink)}
+#air button.live{background:var(--live);border-color:var(--live);color:var(--on-live)}
+#air button[aria-pressed="true"]{background:var(--a-ink);color:var(--a-bg)}
+.a-top,.a-bar,.a-set{display:flex;align-items:center;gap:8px;padding:6px 10px;flex-wrap:wrap}
+.a-top{border-bottom:1px solid var(--a-line);justify-content:space-between}
+.a-bar{border-top:1px solid var(--a-line);justify-content:center;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+.a-set{border-top:1px solid var(--a-line);justify-content:center;background:var(--a-panel)}
+.a-set .grp{display:flex;align-items:center;gap:4px;font-size:14px}
+.a-set output{min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+#a-pos{color:var(--a-mute);font-variant-numeric:tabular-nums}
+#a-time{font-variant-numeric:tabular-nums;font-size:20px;font-weight:600;min-width:72px;text-align:center}
+.a-stage{position:relative;flex:1;min-height:0;display:flex}
+#a-scroll{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:0 24px}
+#a-scroll:focus-visible{outline:none}
+#a-doc{margin:0 auto;font-family:var(--verse);overflow-wrap:anywhere}
+#a-doc h2{font:600 .7em/1.3 var(--verse);color:var(--a-mute);margin:0 0 1em}
+#a-text{white-space:pre-wrap;overflow-wrap:break-word}
+.a-mark{position:absolute;left:0;right:0;top:28%;height:0;border-top:1px dashed var(--a-line);pointer-events:none}
+.a-mark::before,.a-mark::after{content:"";position:absolute;top:-9px;border:9px solid transparent}
+.a-mark::before{left:0;border-left-color:var(--live)}
+.a-mark::after{right:0;border-right-color:var(--live)}
+#a-note{width:min(340px,40%);border-left:1px solid var(--a-line);background:var(--a-panel);padding:12px;display:flex;flex-direction:column;gap:8px}
+#a-lead{margin:0;font-size:16px;line-height:1.4;overflow:auto;max-height:40%;flex:none}
+#a-note textarea{min-height:64px;flex:1;background:var(--a-bg);color:var(--a-ink);border-color:var(--a-line);font-size:18px;resize:none}
+.a-hint{font-size:13px;color:var(--a-mute);text-align:center;padding:0 10px 6px}
+.a-msg{font-size:14px;text-align:center;padding:4px 10px;background:var(--warn-bg);color:var(--warn-ink)}
+
+@media (max-width:860px){
+  .library{display:block}
+  #detail{display:none;border:0;border-radius:0;background:transparent;padding:0}
+  .library.open .side{display:none}
+  .library.open #detail{display:block}
+  #back{display:inline-block;margin-bottom:12px}
+}
+@media (max-width:600px){
+  main{padding:12px}
+  header{padding:8px 10px;gap:4px}
+  nav{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:2px}
+  nav button{padding:6px 4px;font-size:15px}
+  .chips button{padding:6px 11px}
+  #status{margin-left:0;width:100%}
+  .a-hint{display:none}
+  #a-scroll{padding:0 14px}
+  #a-note{position:absolute;left:0;right:0;bottom:0;top:45%;width:auto;border-left:0;border-top:1px solid var(--a-line)}
+  .a-bar{gap:6px;padding-left:6px;padding-right:6px}
+  .a-bar button{padding:8px 6px;font-size:15px;flex:1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Вірші для ефіру</h1>
+  <nav id="nav" aria-label="Розділи">
+    <button type="button" data-view="library">Бібліотека</button>
+    <button type="button" data-view="add">Додати</button>
+    <button type="button" data-view="queue">Ефір <span id="qcount"></span></button>
+    <button type="button" data-view="notes">Нотатки</button>
+    <button type="button" data-view="authors">Кого читати</button>
+    <button type="button" data-view="backup">Копія</button>
+  </nav>
+  <div id="status" role="status">Підключаю сховище…</div>
+</header>
+<div class="banner" id="banner" hidden><span id="banner-text"></span><button type="button" id="retry" hidden>Зберегти ще раз</button></div>
+
+<main>
+<section id="v-library" class="library">
+  <div class="side">
+    <div class="filters">
+      <input id="q" type="search" placeholder="Назва, автор або рядок" aria-label="Пошук">
+      <select id="scope" aria-label="Що показати">
+        <option value="all">Усі вірші</option><option value="mine">Мої</option><option value="classic">Вільна класика</option>
+        <option value="fav">Улюблені</option><option value="read">Читав в ефірі</option><option value="unread">Ще не читав</option>
+      </select>
+      <select id="author" aria-label="Автор"><option value="">Усі автори</option></select>
+      <div class="chips" id="themes" role="group" aria-label="Теми"></div>
+      <p class="mute" id="count"></p>
+    </div>
+    <ul id="list"></ul>
+  </div>
+  <article id="detail">
+    <button type="button" id="back">← Назад</button>
+    <div id="d-empty" class="mute">Оберіть вірш зі списку.</div>
+    <div id="d-body" hidden>
+      <h2 class="title" id="d-title"></h2>
+      <p id="d-author"></p>
+      <p class="mute" id="d-meta"></p>
+      <div class="tags" id="d-tags"></div>
+      <div class="row" style="margin-top:16px">
+        <button type="button" class="live" id="d-air">В ефір</button>
+        <button type="button" id="d-queue">У список ефіру</button>
+        <button type="button" id="d-fav">Улюблене</button>
+        <button type="button" id="d-read">Читав сьогодні</button>
+        <button type="button" id="d-unread">Зняти позначку</button>
+      </div>
+      <div class="verse" id="d-text"></div>
+      <p class="mute" id="d-source"></p>
+      <label class="field" style="margin-top:20px">Нотатка до вірша: паузи, що сказати перед ним
+        <textarea id="d-note" rows="4"></textarea>
+      </label>
+      <div class="row" id="d-own" style="margin-top:12px">
+        <button type="button" id="d-edit">Редагувати</button>
+        <button type="button" id="d-del">Видалити</button>
+      </div>
+      <div class="confirm" id="d-confirm" hidden>
+        <span>Видалити цей вірш?</span>
+        <button type="button" class="live" id="d-del-yes">Видалити</button>
+        <button type="button" id="d-del-no">Лишити</button>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section id="v-add" class="page stack" hidden>
+  <div class="row">
+    <button type="button" id="m-one" aria-pressed="true">Один вірш</button>
+    <button type="button" id="m-many" aria-pressed="false">Кілька одразу</button>
+  </div>
+  <div id="one" class="stack">
+    <h2 id="f-head">Новий вірш</h2>
+    <div class="confirm" id="f-replace" hidden><span>У формі є незбережений текст. Замінити його?</span><button type="button" id="f-rep-yes">Замінити</button><button type="button" id="f-rep-no">Лишити</button></div>
+    <label class="field">Назва<input id="f-title" autocomplete="off" placeholder="Якщо порожньо, візьму перший рядок"></label>
+    <label class="field">Автор<input id="f-author" autocomplete="off"></label>
+    <div><div class="mute">Теми</div><div class="chips" id="f-themes"></div></div>
+    <label class="field">Посилання на джерело<input id="f-url" type="url" inputmode="url" placeholder="https://"></label>
+    <label class="field">Текст<textarea id="f-text" rows="14" style="font-family:var(--verse)"></textarea></label>
+    <p class="mute" id="f-msg" role="alert"></p>
+    <div class="row"><button type="button" class="primary" id="f-save">Зберегти</button><button type="button" id="f-cancel">Очистити</button></div>
+  </div>
+  <div id="many" class="stack" hidden>
+    <h2>Кілька віршів</h2>
+    <p>Розділяйте вірші рядком <b>===</b>. Зверху кожного можна вказати назву, автора, теми й джерело, потім порожній рядок і текст. Без «Назва:» назвою стане перший рядок.</p>
+    <pre class="sample">Назва: Перший вірш
+Автор: Ім'я Прізвище
+Теми: кохання, дім
+Джерело: https://…
+
+Тут текст вірша
+===
+Тут другий вірш</pre>
+    <textarea id="bulk" rows="14" aria-label="Тексти віршів" style="font-family:var(--verse)"></textarea>
+    <div class="row"><button type="button" id="bulk-check">Переглянути</button><button type="button" class="primary" id="bulk-save" disabled>Зберегти</button></div>
+    <p class="mute" id="bulk-msg" role="alert"></p>
+    <div class="stack" id="bulk-preview"></div>
+  </div>
+</section>
+
+<section id="v-queue" class="page stack" hidden>
+  <h2>Список на ефір</h2>
+  <p class="mute" id="queue-sum"></p>
+  <div class="row"><button type="button" class="live" id="queue-start">Почати ефір</button></div>
+  <ol class="items" id="queue"></ol>
+  <h2 style="margin-top:32px">Перший ефір</h2>
+  <p class="mute">Готова програма з 12 віршів. Під кожним номером є підводка для ведучого.</p>
+  <p class="mute" id="prog-sum"></p>
+  <div class="row"><button type="button" class="primary" id="prog-add">Додати до списку ефіру</button><button type="button" id="prog-fill">Наповнити програму</button></div>
+  <div class="confirm" id="prog-ask" hidden>
+    <span>У списку ефіру вже є вірші. Як додати програму?</span>
+    <button type="button" id="prog-append">Додати в кінець</button>
+    <button type="button" id="prog-place">Вставити на місця за програмою</button>
+    <button type="button" class="live" id="prog-replace">Замінити список</button>
+    <button type="button" id="prog-cancel">Скасувати</button>
+  </div>
+  <ol class="items" id="program"></ol>
+</section>
+
+<section id="v-notes" class="page stack" hidden>
+  <div class="row" style="justify-content:space-between"><h2>Нотатки</h2><button type="button" class="primary" id="note-new">Нова нотатка</button></div>
+  <p class="mute">Зберігаються самі, поки ви пишете.</p>
+  <div class="stack" id="notes"></div>
+</section>
+
+<section id="v-authors" class="page" hidden>
+  <h2>Кого читати</h2>
+  <p class="mute">Поети, чиї вірші читають за посиланнями: сучасні та класики XX століття. Текстів тут немає: відкрийте джерело і додайте вірш собі. Посилання перевірені 22 грудня 2026.</p>
+  <div class="row" style="margin-top:12px"><button type="button" class="primary" id="qf-toggle" aria-pressed="false">Швидке наповнення</button></div>
+  <div id="qf" class="card stack" style="margin-top:12px" hidden>
+    <p class="mute" id="qf-count"></p>
+    <div id="qf-cur" class="stack">
+      <div><p id="qf-author"></p><h3 class="title" id="qf-title"></h3></div>
+      <p><a id="qf-link" target="_blank" rel="noopener"></a></p>
+      <label class="field">Скопіюйте текст на сторінці вірша й натисніть Cmd+V або Ctrl+V. На телефоні вставте сюди.
+        <textarea id="qf-paste" rows="3" style="font-family:var(--verse)"></textarea></label>
+      <div class="row"><button type="button" id="qf-save" hidden>Зберегти</button><button type="button" id="qf-skip">Пропустити</button></div>
+    </div>
+    <div id="qf-end" class="row" hidden><span id="qf-end-text"></span><button type="button" id="qf-again">Пройти пропущені</button></div>
+    <p id="qf-msg" role="status"></p>
+    <div id="qf-last" hidden><p class="mute" id="qf-last-head"></p><div class="preview" id="qf-last-text"></div><div class="row" style="margin-top:8px"><button type="button" id="qf-undo">Скасувати</button></div></div>
+  </div>
+  <div id="authors"></div>
+</section>
+
+<section id="v-backup" class="page stack" hidden>
+  <h2>Резервна копія</h2>
+  <p>У копії ваші вірші, нотатки, позначки, список на ефір і налаштування.</p>
+  <div class="row"><button type="button" class="primary" id="b-copy">Скопіювати копію</button><button type="button" id="b-save" hidden>Зберегти файлом</button></div>
+  <p class="mute">Щоб перенести все на інший пристрій: збережіть копію тут, відкрийте цю сторінку там і відновіть її нижче.</p>
+  <p class="mute" id="b-msg" role="status"></p>
+  <textarea id="b-out" rows="6" readonly aria-label="Текст копії" hidden></textarea>
+  <h3>Відновити</h3>
+  <label class="field">Вставте текст копії<textarea id="b-in" rows="6"></textarea></label>
+  <label class="field">або виберіть файл<input type="file" id="b-file" accept=".json,.txt,application/json,text/plain"></label>
+  <div class="row"><button type="button" id="b-check">Перевірити копію</button></div>
+  <p class="mute" id="b-info" role="alert"></p>
+  <div class="row" id="b-actions" hidden>
+    <button type="button" class="primary" id="b-add">Додати лише нове</button>
+    <button type="button" id="b-over">Додати й замінити наявне</button>
+  </div>
+  <div class="confirm" id="b-confirm" hidden><span id="b-confirm-text"></span><button type="button" class="live" id="b-over-yes">Замінити</button><button type="button" id="b-over-no">Не замінювати</button></div>
+</section>
+</main>
+
+<div id="air" data-bg="dark" role="dialog" aria-modal="true" aria-label="Режим ефіру" hidden>
+  <div class="a-top">
+    <button type="button" id="a-exit">Вийти</button>
+    <span id="a-pos"></span>
+    <div class="row"><button type="button" id="a-timer" title="Пауза таймера"><span id="a-time">0:00</span></button><button type="button" id="a-treset">Скинути</button></div>
+  </div>
+  <div class="a-msg" id="a-msg" hidden></div>
+  <div class="a-stage">
+    <div id="a-scroll" tabindex="-1"><div id="a-doc"><h2 id="a-title"></h2><div id="a-text"></div></div></div>
+    <div class="a-mark" aria-hidden="true"></div>
+    <aside id="a-note" hidden><b>Нотатка до вірша</b><textarea id="a-note-text" aria-label="Нотатка до вірша"></textarea><p id="a-lead" hidden></p></aside>
+  </div>
+  <div class="a-set" id="a-set" hidden>
+    <div class="grp">Швидкість <button type="button" data-set="speed" data-d="-1" aria-label="Повільніше">−</button><output id="o-speed"></output><button type="button" data-set="speed" data-d="1" aria-label="Швидше">+</button></div>
+    <div class="grp">Шрифт <button type="button" data-set="size" data-d="-1" aria-label="Менший шрифт">−</button><output id="o-size"></output><button type="button" data-set="size" data-d="1" aria-label="Більший шрифт">+</button></div>
+    <div class="grp">Ширина <button type="button" data-set="width" data-d="-1" aria-label="Вужчий рядок">−</button><output id="o-width"></output><button type="button" data-set="width" data-d="1" aria-label="Ширший рядок">+</button></div>
+    <div class="grp">Міжряддя <button type="button" data-set="lh" data-d="-1" aria-label="Менше міжряддя">−</button><output id="o-lh"></output><button type="button" data-set="lh" data-d="1" aria-label="Більше міжряддя">+</button></div>
+    <button type="button" id="a-bg">Світлий фон</button>
+    <button type="button" id="a-full">На весь екран</button>
+  </div>
+  <div class="a-bar">
+    <button type="button" id="a-prev" aria-label="Попередній вірш">← Вірш</button>
+    <button type="button" class="live" id="a-play">Старт</button>
+    <button type="button" id="a-next" aria-label="Наступний вірш">Вірш →</button>
+    <button type="button" id="a-notebtn" aria-pressed="false">Нотатка</button>
+    <button type="button" id="a-setbtn" aria-pressed="false">Вигляд</button>
+  </div>
+  <div class="a-hint">Пробіл старт і стоп · ← → вірш · ↑ ↓ прокрутка · + − шрифт · N нотатка · Esc вихід</div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+const THEMES=["кохання","війна","дім","втрата","надія","місто","самотність","природа"];
+const CLASSICS=[
+ {
+  "id": "c-stoiala",
+  "title": "Стояла я і слухала весну...",
+  "author": "Леся Українка",
+  "themes": [
+   "надія",
+   "природа"
+  ],
+  "text": "Стояла я і слухала весну,\nВесна мені багато говорила,\nСпівала пісню дзвінку, голосну\nТо знов таємно-тихо шепотіла.\n\nВона мені співала про любов,\nПро молодощі, радощі, надії,\nВона мені переспівала знов\nТе, що давно мені співали мрії.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=521",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-khotila",
+  "title": "Хотіла б я піснею стати...",
+  "author": "Леся Українка",
+  "themes": [
+   "надія"
+  ],
+  "text": "Хотіла б я піснею стати\nУ сюю хвилину ясну,\nЩоб вільно по світі літати,\nЩоб вітер розносив луну.\n\nЩоб геть аж під яснії зорі\nПолинути співом дзвінким,\nУпасти на хвилі прозорі,\nБуяти над морем хибким.\n\nЛунали б тоді мої мрії\nІ щастя моє таємне,\nЯсніші, ніж зорі яснії,\nГучніші, ніж море гучне.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=5505",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-lu-dytynoiu",
+  "title": "Як дитиною, бувало...",
+  "author": "Леся Українка",
+  "themes": [
+   "надія",
+   "дім"
+  ],
+  "text": "Як дитиною, бувало,\nУпаду собі на лихо,\nТо хоч в серце біль доходив,\nЯ собі вставала тихо.\n\n\"Що, болить?\" – мене питали,\nАле я не признавалась –\nЯ була малою горда, –\nЩоб не плакать, я сміялась.\n\nА тепер, коли для мене\nЖартом злим кінчиться драма\nІ от-от зірватись має\nГостра, злобна епіграма, –\n\nБезпощадній зброї сміху\nЯ боюся піддаватись,\nІ, забувши давню гордість,\nПлачу я, щоб не сміятись.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=5506",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-lu-znov-vesna",
+  "title": "Знов весна, і знов надії",
+  "author": "Леся Українка",
+  "themes": [
+   "надія",
+   "природа"
+  ],
+  "text": "Знов весна, і знов надії\nВ серці хворім оживають,\nЗнов мене колишуть мрії,\nСни про щастя навівають.\n\nВесно красна! Любі мрії!\nСни мої щасливі!\nЯ люблю вас, хоч і знаю,\nЩо ви всі зрадливі…",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=22899",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-lu-zoria",
+  "title": "Моя люба зоря ронить в серце мені",
+  "author": "Леся Українка",
+  "themes": [
+   "самотність",
+   "кохання"
+  ],
+  "text": "Моя люба зоря ронить в серце мені,\nНаче сльози, проміння тремтяче,\nРвуть серденько моє ті проміння страшні.\nОх, чого моя зіронька плаче!",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=22854",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-lu-nadiia",
+  "title": "Надія",
+  "author": "Леся Українка",
+  "themes": [
+   "надія",
+   "дім"
+  ],
+  "text": "Ні долі, ні волі у мене нема,\nЗосталася тільки надія одна:\n\nНадія вернутись ще раз на Вкраїну,\nПоглянути ще раз на рідну країну,\n\nПоглянути ще раз на синій Дніпро, –\nТам жити чи вмерти, мені все одно;\n\nПоглянути ще раз на степ, могилки,\nВостаннє згадати палкії гадки…\n\nНі долі, ні волі у мене нема,\nЗосталася тільки надія одна.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=22950",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-fr-pole",
+  "title": "Безмежнеє поле",
+  "author": "Іван Франко",
+  "themes": [
+   "самотність",
+   "природа"
+  ],
+  "text": "Безмежнеє поле в сніжному завою,\nОх, дай мені обширу й волі!\nЯ сам серед тебе, лиш кінь підо мною\nІ в серці нестерпнії болі.\n\nНеси ж мене, коню, по чистому полю,\nЯк вихор, що тутка гуляє,\nА чень, утечу я від лютого болю,\nЩо серце моє розриває.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=5329",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-fr-horikha",
+  "title": "Ой ти, дівчино, з горіха зерня...",
+  "author": "Іван Франко",
+  "themes": [
+   "кохання"
+  ],
+  "text": "Ой ти, дівчино, з горіха зерня,\nЧом твоє серденько — колюче терня?\n\nЧом твої устонька — тиха молитва,\nА твоє слово остре, як бритва?\n\nЧом твої очі сяють тим чаром,\nЩо то запалює серце пожаром?\n\nОх, тії очі темніші ночі,\nХто в них задивиться, й сонця не хоче!\n\nІ чом твій усміх —для мене скрута,\nСерце бентежить, як буря люта?\n\nОй ти, дівчино, ясная зоре!\nТи мої радощі, ти моє горе!\n\nТебе видаючи, любити мушу,\nТебе кохаючи, загублю душу.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=622",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-fr-dubochku",
+  "title": "Ой ти, дубочку кучерявий",
+  "author": "Іван Франко",
+  "themes": [
+   "кохання",
+   "втрата"
+  ],
+  "text": "Ой ти, дубочку кучерявий,\nОй, а хто ж тебе скучерявив?\n\nСкучерявили густі лози,\nПідмили корінь дрібні сльози.\n\nСкучерявили темні ночі,\nЗранили серце чорні очі.\n\nЧорнії очі, пишна врода,\nГордая мова, непогода.\n\nГордая мова — вітер зимний,\nВічна розлука — жаль нестримний.\n\nВже ж моє серце сохне, тане,\nВже ж моя краса в’яне, в’яне.\n\nВже моя сила слабне, гнеться,\nВже мені весна не всміхнеться.\n\nПадуть листочки зв’ялі, зв’ялі —\nОт так і сам я впаду далі.\n\nРешту красоти, решту сили\nПоріжуть живо острі пили.\n\nОстрії пили, людська злоба,\nСтопче байдужість, як худоба.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=22285",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-fr-iavir",
+  "title": "Зелений явір, зелений явір",
+  "author": "Іван Франко",
+  "themes": [
+   "втрата",
+   "кохання"
+  ],
+  "text": "Зелений явір, зелений явір,\nЩе зеленіша ива;\nОй між усіми дівчатоньками\nЛиш одна мені мила.\n\nЧервона рожа, червона рожа\nНад усі квіти гожа;\nНе бачу рожі, не бачу рожі,\nЛиш її личка гожі.\n\nЗолоті зорі в небеснім морі\nМоргають серед ночі,\nТа над всі зорі внизу і вгорі —\nЇї чорнії очі.\n\nГолосні дзвони, срібнії тони,\nСлух у них потопає,\nТа її голос — пшеничний колос,\nАж за серце хапає.\n\nШироке море, велике море,\nЩо й кінця не видати,\nТа в моїм серці ще більше горе:\nЯ навік її втратив.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=22284",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-fr-ochi",
+  "title": "Твої очі, як те море",
+  "author": "Іван Франко",
+  "themes": [
+   "кохання"
+  ],
+  "text": "Твої очі, як те море\nСупокійне, світляне;\nСерця мого давнє горе,\nМов пилинка, в них тоне.\n\nТвої очі, мов криниця\nЧиста на перловім дні,\nА надія, мов зірниця,\nЗ них проблискує мені.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=22390",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-fr-vikna",
+  "title": "Як почуєш вночі край свойого вікна",
+  "author": "Іван Франко",
+  "themes": [
+   "кохання",
+   "самотність"
+  ],
+  "text": "Як почуєш вночі край свойого вікна,\nЩо щось плаче і хлипає важко,\nНе тривожся зовсім, не збавляй собі сна,\nНе дивися в той бік, моя пташко.\n\nТо не та сирота, що без мами блука,\nНе голодний жебрак, моя зірко.\nСе розпука моя, невтишима тоска,\nСе любов моя плаче так гірко.\n\nТак прощай же, прощай, не чекай більш весни,\nКоли будуть цвісти верболози.\nІ востаннє тобі, замість слів про любов,\nПосилаю я муки і сльози.\n\nТак прощай же, прощай, не чекай більш весни,\nБудь щаслива, весела, як завжди.\nЩо було — схороню аж у серце на дно…\nНе шукай між людьми більше правди.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=22289",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-fr-kalyno",
+  "title": "Червона калино, чого в лузі гнешся?..",
+  "author": "Іван Франко",
+  "themes": [
+   "кохання",
+   "природа"
+  ],
+  "text": "Червона калино, чого в лузі гнешся?\nЧого в лузі гнешся?\nЧи світла не любиш, до сонця не пнешся?\nДо сонця не пнешся?\nЧи жаль тобі цвіту на радощі світу?\nНа радощі світу?\nЧи бурі боїшся, чи грому з блакиту?\nЧи грому з блакиту?\nНе жаль мені цвіту, не страшно і грому,\nНе страшно і грому,\nІ світло люблю я, купаюся в ньому\nКупаюся в ньому.\nТа вгору не пнуся, бо сили не маю,\nБо сили не маю.\nЧервоні ягідки додолу схиляю,\nДодолу схиляю.\nЯ вгору не пнуся, я дубам не пара,\nЯ дубам не пара;\nТа ти мене, дубе, отінив, як хмара,\nОтінив, як хмара.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=651",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-ol-aistry",
+  "title": "Айстри",
+  "author": "Олександр Олесь",
+  "themes": [
+   "надія",
+   "природа"
+  ],
+  "text": "Опівночі айстри в саду розцвіли...\nУмились росою, вінки одягли,\nІ стали рожевого ранку чекать,\nІ в райдугу барвів життя убирать...\n\nІ марили айстри в розкішнім півсні\nПро трави шовкові, про сонячні дні, —\nІ в мріях ввижалась їм казка ясна,\nДе квіти не в'януть, де вічна весна...\n\nТак марили айстри в саду восени,\nТак марили айстри і ждали весни...\nА ранок стрівав їх холодним дощем,\nІ плакав десь вітер в саду за кущем...\n\nІ вгледіли айстри, що вколо — тюрма...\nІ вгледіли айстри, що жити дарма, —\nСхилились і вмерли... І тут, як на сміх,\nЗасяяло сонце над трупами їх!..",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=829",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-ol-rozluchus",
+  "title": "Коли б я знав, що розлучусь з тобою...",
+  "author": "Олександр Олесь",
+  "themes": [
+   "кохання",
+   "втрата"
+  ],
+  "text": "Коли б я знав, що розлучусь з тобою,\nО краю мій, о земленько свята,\nЩо я, отруєний журбою,\nВ світах блукатиму літа;\n\nКоли б я знав про муки люті,\nПро сміх і глум на чужині,\nЩо в мене будуть руки скуті\nІ в мури замкнені пісні, —\n\nЯ попрощався б хоч з тобою,\nДо лона рідного припав,\nПрислухався б до шуму трав\nІ зник...\n\nНі! Не пішов би я з ганьбою\nШукать ганьби на чужині...\nНа хрест?! Однаково мені!",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=832",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-ol-vesna",
+  "title": "Коли приходила весна в наш край...",
+  "author": "Олександр Олесь",
+  "themes": [
+   "природа",
+   "кохання"
+  ],
+  "text": "Коли приходила весна в наш край\nІ кидала нам найпершу квітку,\nЯ розчинив сувору клітку\nІ випустив пташок у гай.\n\nДавно пройшли дитячі дні.\nТепер пташки — пісні в мені.\nКоли приходиш ти на мить,\nМиліш весни, квіток і сонця,\n\nВ душі розчиняться віконця,\nІ рій пісень із них летить.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=5984",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-ol-nich",
+  "title": "О ніч чудова і чарівна",
+  "author": "Олександр Олесь",
+  "themes": [
+   "надія",
+   "природа"
+  ],
+  "text": "О ніч чудова і чарівна!\nЩе вчора сіявсь сніг рясний, —\nСьогодні ж теплінь, і понова,\nІ проріст трав, і день ясний…\nЗнай, — те ж колись і з людьми буде…\nЯ вірю в диво! Прийде час, —\nІ вільні й рівні стануть люди\nІ здійснять мрії всі ураз!",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=24932",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-ol-prolisok",
+  "title": "Пролісок",
+  "author": "Олександр Олесь",
+  "themes": [
+   "природа",
+   "надія"
+  ],
+  "text": "Зима... і пролісок блакитний;\nнавколо ще лежать сніги;\nа він всміхається, привітний,\nа він вже скинув ланцюги.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=6025",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-ol-ne-pryishla",
+  "title": "Ти не прийшла",
+  "author": "Олександр Олесь",
+  "themes": [
+   "самотність",
+   "кохання"
+  ],
+  "text": "Ти не прийшла в вечірній час…\nБез тебе день вмирав сьогодні,\nБез тебе захід смутно гас\nІ сонце сходило в безодні…\nТи не прийшла в вечірній час.\n\nТебе, здавалось, ждало море,\nІ все не гасли скелі гір,\nІ все дивилися в простори…\nІ довго їх останній зір\nШукав тебе і гас на морі.\n\nТи не прийшла в вечірній час…\nСамотньо сонце попрощалось,\nІ сумно, сумно день погас…\nКогось, мов, серце не дождалось,\nХтось не прийшов в вечірній час.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=24940",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-ol-zhurba",
+  "title": "З журбою радість обнялась…",
+  "author": "Олександр Олесь",
+  "themes": [
+   "кохання",
+   "самотність"
+  ],
+  "text": "З журбою радість обнялась…\nВ сльозах, як в жемчугах, мій сміх,\nІ з дивним ранком ніч злилась\nІ як мені розняти їх?!\nВ обіймах з радістю журба,\nОдна летить, друга спиня…\nІ йде між ними боротьба,\nІ дужчий хто – не знаю я…",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=1488",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-sh-sadok",
+  "title": "Садок вишневий коло хати",
+  "author": "Тарас Шевченко",
+  "themes": [
+   "дім",
+   "природа"
+  ],
+  "text": "Садок вишневий коло хати,\nХрущі над вишнями гудуть,\nПлугатарі з плугами йдуть,\nСпівають ідучи дівчата,\nА матері вечерять ждуть.\n\nСім’я вечеря коло хати,\nВечірня зіронька встає.\nДочка вечерять подає,\nА мати хоче научати,\nТак соловейко не дає.\n\nПоклала мати коло хати\nМаленьких діточок своїх;\nСама заснула коло їх.\nЗатихло все, тілько дівчата\nТа соловейко не затих.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=63",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-sh-odna",
+  "title": "Ой одна я, одна",
+  "author": "Тарас Шевченко",
+  "themes": [
+   "самотність"
+  ],
+  "text": "Ой одна я, одна,\nЯк билиночка в полі,\nТа не дав мені бог\nАні щастя, ні долі.\nТілько дав мені бог\nКрасу – карії очі,\nТа й ті виплакала\nВ самотині дівочій.\nАні братика я,\nНі сестрички не знала,\nМеж чужими зросла,\nІ зросла – не кохалась!\nДе ж дружина моя,\nДе ви, добрії люде?\nЇх нема, я сама.\nА дружини й не буде!",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=23596",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-sh-techevoda",
+  "title": "Тече вода з-під явора",
+  "author": "Тарас Шевченко",
+  "themes": [
+   "самотність",
+   "дім"
+  ],
+  "text": "Тече вода з-під явора\nЯром на долину.\nПишається над водою\nЧервона калина.\nПишається калинонька,\nЯвор молодіє,\nА кругом їх верболози\nЙ лози зеленіють.\n\nТече вода із-за гаю\nТа попід горою.\nХлюпощуться качаточка\nПомеж осокою.\nА качечка випливає\nЗ качуром за ними,\nЛовить ряску, розмовляє\nЗ дітками своїми.\n\nТече вода край города.\nВода ставом стала.\nПрийшло дівча воду брати,\nБрало, заспівало.\nВийшли з хати батько й мати\nВ садок погуляти,\nПорадитись, кого б то їм\nСвоїм зятем звати?",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=23560",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-sh-stezhechku",
+  "title": "Утоптала стежечку",
+  "author": "Тарас Шевченко",
+  "themes": [
+   "кохання"
+  ],
+  "text": "Утоптала стежечку\nЧерез яр.\nЧерез гору, серденько,\nНа базар.\nПродавала бублики\nКозакам,\nВторговала, серденько,\nП'ятака.\nЯ два шаги, два шаги\nПропила,\nЗа копійку дудника\nНайняла.\nЗаграй мені, дуднику,\nНа дуду,\nНехай своє лишенько\nЗабуду.\nОтака я дівчина,\nТака я!\nСватай мене, серденько,\nВийду я.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=23455",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-sh-snytsia",
+  "title": "І досі сниться: під горою...",
+  "author": "Тарас Шевченко",
+  "themes": [
+   "дім",
+   "надія"
+  ],
+  "text": "І досі сниться: під горою,\nМіж вербами та над водою,\nБіленька хаточка. Сидить\nНеначе й досі сивий дід\nКоло хатиночки і бавить\nХорошеє та кучеряве\nСвоє маленькеє внуча.\nІ досі сниться: вийшла з хати\nВеселая, сміючись, мати,\nЦілує діда, і дитя\nАж тричі весело цілує,\nПрийма на руки, і годує,\nІ спать несе. А дід сидить,\nІ усміхається, і стиха\nПромовить нишком: — Де ж те лихо?\nПечалі тії, вороги? —\n\nІ нищечком старий читає,\nПерехрестившись, \"отче наш\".\nКрізь верби сонечко сіяє\nІ тихо гасне. День погас,\nІ все почило. Сивий в хату\nЙ собі пішов опочивати.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=800",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-vyshni",
+  "title": "Вишні",
+  "author": "Богдан-Ігор Антонич",
+  "themes": [
+   "дім",
+   "природа"
+  ],
+  "text": "Антонич був хрущем і жив колись на вишнях,\nна вишнях тих, що їх оспівував Шевченко.\nМоя країно зоряна, біблійна й пишна,\nквітчаста батьківщино вишні й соловейка!\n\nДе вечори з євангелії, де світанки,\nде небо сонцем привалило білі села,\nцвітуть натхненні вишні кучеряво й п’янко,\nяк за Шевченка, знову поять пісню хмелем.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=4557",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-yura",
+  "title": "Ніч на площі Юра",
+  "author": "Богдан-Ігор Антонич",
+  "themes": [
+   "місто",
+   "самотність"
+  ],
+  "text": "Північ чорна, наче вугіль,\nходить тінь по площі Юра,\nв'ються обручами смуги\nна блискучих, сірих мурах.\nМісяць — таємничий перстень\nвправлений у ночі гебан.\nБудеш в срібнім сяйві мерзти\nпід холодним дахом неба.\nВідрізнити сам не можеш,\nщо тут привид, а що ява,\nчи це марево, чи може\nдійсність, наче сон, лукава.\nЦе із скла й музики вежі,\nце вогонь, що вже не гріє,\nце останні світу межі,\nце архітектура мрії.\nПівніч чорна, наче вугіль,\nпопіл сну на очі сипле,\nрізьбить сріблом в довгі смуги\nнебо до землі прилипле.\n\nДзвонить ніч на площі Юра.\nХрест, неначе ключ могутній.\nІ стає, мов тінь похмура,\nнерозгадане майбутнє.",
+  "url": "https://uk.wikisource.org/wiki/%D0%A2%D1%80%D0%B8_%D0%BF%D0%B5%D1%80%D1%81%D1%82%D0%B5%D0%BD%D1%96/%D0%9D%D1%96%D1%87_%D0%BD%D0%B0_%D0%BF%D0%BB%D0%BE%D1%89%D1%96_%D0%AE%D1%80%D0%B0",
+  "source": "Вікіджерела, видання 1934 р.",
+  "orig": true
+ },
+ {
+  "id": "c-an-vesna",
+  "title": "Весна",
+  "author": "Богдан-Ігор Антонич",
+  "themes": [
+   "природа"
+  ],
+  "text": "Росте Антонич, і росте трава,\nі зеленіють кучеряві вільхи.\nОй, нахилися, нахилися тільки,\nпочуєш найтайніші з всіх слова.\n\nДощем квітневим, весно, не тривож!\nХто стовк, мов дзбан скляний, блакитне небо,\nхто сипле листя — кусні скла на тебе?\nУ решето ловити хочеш дощ?\n\nЗ всіх найдивніша мова гайова:\nв рушницю ночі вклав хтось зорі-кулі,\nна вільхах місяць розклюють зозулі,\nросте Антонич, і росте трава.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=59",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-an-rizdvo",
+  "title": "Різдво",
+  "author": "Богдан-Ігор Антонич",
+  "themes": [
+   "дім"
+  ],
+  "text": "Народився Бог на санях\nв лемківськім містечку Дуклі.\nПрийшли лемки у крисанях\nі принесли місяць круглий.\n\nНіч у сніговій завії\nкрутиться довкола стріх.\nУ долоні у Марії\nмісяць — золотий горіх.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=4925",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-an-selo",
+  "title": "Село",
+  "author": "Богдан-Ігор Антонич",
+  "themes": [
+   "дім",
+   "природа"
+  ],
+  "text": "Корови моляться до сонця,\nщо полум’яним сходить маком.\nСтрунка тополя тонша й тонша,\nмов дерево ставало б птахом.\n\nВід воза місяць відпрягають.\nШироке конопляне небо.\nОбвіяна далінь безкрая,\nі в сивім димі лісу гребінь.\n\nЗ гір яворове листя лине.\nКужіль, і півень, і колиска.\nВливається день до долини,\nмов свіже молоко до миски.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=13747",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-an-zyma",
+  "title": "Зима",
+  "author": "Богдан-Ігор Антонич",
+  "themes": [
+   "природа",
+   "місто"
+  ],
+  "text": "Кравці лисицям хутра шиють,\nвітри на бурю грізно трублять.\nО доле, стережи в завію\nІ людські, і звірячі кубла.\n\nУ ста млинах зима пшеницю\nна сніг сріблясто-синій меле.\nНазустріч бурі ніч іскриться,\nприваблюючи небом села.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=4560",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-an-lis",
+  "title": "Ліс",
+  "author": "Богдан-Ігор Антонич",
+  "themes": [
+   "природа"
+  ],
+  "text": "Навчися лісової мови\nіз книги лисів та сарнят!\nВиходить місяць до діброви\nписать елегії на пнях.\n\nСтрумки полощуть срібло тиші,\nв росі купається трава.\nХай найпростіші з всіх слова\nу книзі лісу ніч напише!",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=13750",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-an-koliada",
+  "title": "Коляда",
+  "author": "Богдан-Ігор Антонич",
+  "themes": [
+   "природа",
+   "дім"
+  ],
+  "text": "Тешуть теслі з срібла сани,\nстелиться сніжиста путь.\nНа тих санях в синь незнану\nДитя Боже повезуть.\n\nТешуть теслі з срібла сани,\nсняться веснянії сни.\nНа тих санях Ясна Пані,\nочі наче у сарни.\n\nХодить сонце у крисані,\nспить слов'янськеє Дитя.\nЇдуть сани, плаче Пані,\nснігом стелиться життя.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=12737",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-vechirnia",
+  "title": "Вечірня пісня",
+  "author": "Олена Теліга",
+  "themes": [
+   "кохання",
+   "надія"
+  ],
+  "text": "За вікнами день холоне,\nУ вікнах — перші вогні ...\nЗамкни у моїх долонях\nНенависть свою і гнів.\n\nЗложи на мої коліна\nКаміння жорстоких днів,\nІ срібло свого полину\nМені поклади до ніг.\n\nЩоб легке, розкуте серце\nСпівало, як вільний птах,\nЩоб ти, найміцніший, сперся,\nСпочив на моїх устах.\n\nА я поцілунком теплим,\nМ'яким, мов дитячий сміх,\nЗгашу полум'яне пекло\nВ очах і думках твоїх.\n\nТа завтра, коли простори\nПроріже перша сурма —\nВ задимлений, чорний морок\nЗберу я тебе сама.\n\nНе візьмеш плачу з собою —\nЯ плакати буду пізніш!\nТобі ж подарую зброю:\nЦілунок гострий як ніж.\n\nЩоб мав ти в залізнім свисті —\nДля крику і для мовчань —\nУста рішучі як вистріл,\nТверді як лезо меча.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=366",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-te-lito",
+  "title": "Літо",
+  "author": "Олена Теліга",
+  "themes": [
+   "кохання",
+   "природа"
+  ],
+  "text": "Топчуть ноги радісно і струнко\nСонні трави на вузькій межі.\nВ день такий віддатись поцілункам!\nВ день такий цілим натхненням жить!\nП'яним сонцем тіло налилося,\nТане й гнеться в ньому, як свіча, —\nІ тремтить схвильоване колосся,\nПрихилившись до мого плеча.\nВ сотах мозку золотом прозорим\nМед думок розтоплених лежить,\nА душа вклоняється просторам\nІ землі за світлу радість — жить!\nІ за те, що стільки уст палило\nІ тягло мене вогнем спокус,\nІ за те, що замінить не сила —\nНі на що — твоїх єдиних уст!",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=367",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-te-vesniane",
+  "title": "Весняне",
+  "author": "Олена Теліга",
+  "themes": [
+   "кохання",
+   "природа"
+  ],
+  "text": "Розцвітають кущі жасмину,\nГрає сонце в височині!\nЧи зустріну, — чи не зустріну?\nЧи побачу тебе, чи ні?\n\nІ куди б скерувати кроки,\nЩоб тебе я могла знайти?\nТільки бачу, іде високий,\nПриглядаюсь, чи тож не ти…\n\nІ не вітряно і не хмарно,\nВсе заповнює весняний сміх!\nЦілий день я проброжу марно,\nНе зустрівши очей твоїх.\n\nТа зате серед ночі, любий,\nУ весняному моєму сні, —\nПоцілуєш мої ти губи\nІ щось ніжне шепнеш мені.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=14000",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-te-cholovikovi",
+  "title": "Чоловікові",
+  "author": "Олена Теліга",
+  "themes": [
+   "кохання",
+   "війна"
+  ],
+  "text": "Не цвітуть на вікні герані —\nСонний символ спокійних буднів.\nМи весь час стоїмо на грані\nНевідомих шляхів майбутніх.\n\nІ тому, що в своїм полоні\nНе тримають нас речі й стіни,\nНі на день в душі не холоне\nМолодече бажання чину.\n\nЩо нам щастя солодких звичок\nУ незмінних обіймах дому,-\nМоже, завтра вже нас відкличе\nКанонада грізного грому.\n\nІ напружений погляд хоче\nВідшукати у тьмі глибокій\nБлискавок фанатичні очі,\nА не місяця мрійний спокій.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=369",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-sch-ranok",
+  "title": "Зимовий ранок",
+  "author": "Яків Щоголів",
+  "themes": [
+   "природа"
+  ],
+  "text": "Я люблю веселий ранок\nХолоднючої зими,\nЯк на двір, на стіни, ганок\nІ на шлях за ворітьми\nУпаде із неба промінь,\nДим пов'ється з димарів,\nНа току підніме гомін\nЗграя галок і граків.\nСніг ясним кришталем блище,\nЛютий холод допіка;\nСонце вгору плине вище,\nТа не гріє здалека...",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=5159",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-sch-traven",
+  "title": "Травень",
+  "author": "Яків Щоголів",
+  "themes": [
+   "природа"
+  ],
+  "text": "...Глянь у поле: по коліна\nДосяга трава;\nСонце, жито і ярини\nЯр'ю облива.\n\nПодивись на прозір річки,\nЯк її вода,\nЛлючи хвилі невеличкі,\nМлоддю вигляда.\n\nХлопчик стиха коло броду\nТягне рогозу;\nДужий вітер хилить в воду\nВільху і лозу.\n\nА ходім сюди зі мною\nВ чорностволий ліс,—\nВін ще листвою густою\nНе зовсім заріс.\n\nТут тобі остання пташка,\nКожен черв'ячок,\nНа стволині черепашка,\nНа траві жучок,—\n\nСкажуть всі вони: \"З весною\nІнший світ настав,—\nПолем, лісом і водою\nТравень завладав!\"",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=5167",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-sch-khata",
+  "title": "Хата",
+  "author": "Яків Щоголів",
+  "themes": [
+   "дім"
+  ],
+  "text": "Наша хата під горою, край долини,\nУ вишневому садочку та в калині;\nПопід лісом млин подався у ставочок,\nЧерез воду перекинувся місточок.\n\nНаші ниви золотіють так, як сонце;\nВишні й сливи лізуть з гілок у віконце.\nНашу гору всі далеко знають,\nДобрі люди нашу хату привітають.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=5168",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-sch-osin",
+  "title": "Осінь",
+  "author": "Яків Щоголів",
+  "themes": [
+   "природа",
+   "самотність"
+  ],
+  "text": "Висне небо синє,\nСинє, та не те;\nСвітить, та не гріє\nСонце золоте.\n\nОголилось поле\nОд серпа й коси;\nНіде приліпитись\nКрапельці роси.\n\nТемная діброва\nСтихла і мовчить;\nЛистя пожовтіле\nЗ дерева летить.\n\nХоч би де замріла\nКвіточка одна;\nТільки й червоніє,\nЩо горобина.\n\nЗдалека під небом,\nВ вирій летячи,\nГолосно курличуть\nЖуравлів ключі.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=5163",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-sch-nich",
+  "title": "Ніч",
+  "author": "Яків Щоголів",
+  "themes": [
+   "природа",
+   "надія"
+  ],
+  "text": "Ніч, що без місяця, ніч, що без зірочок,\nТемная, темная ніч!\nВ шати з глибокої темряви убрана,\nМаєш над всіми ти міч.\n\nСильний зове тебе сили впокоїти,\nХворий — щоб врази забуть;\nЗавжди гулящі і вічні трудовники, —\nВсі тільки ніченьку й ждуть,\n\nЩоб, одягнувшися темними крилами,\nТи полетіла й з руки\nЩедро і сміло бажаючим сипала\nВ вічі снодійні маки.\n\nНіч, що без місяця, ніч, що без зірочок,\nВсіх ти приспиш, — та чому\nСильна впокоїти хворих і втомлених,\nСна не сподієш тому,\n\nХто проклина свою долю занедбану,\nЗгуби надій молодих:\nЄ їх по білому світові страдників,\nЄ їх багато таких!\n\nО, принеси ж ти їм, ніченько темная,\nПовні оманою сни,\nЩоб хоч у їх вони іноді бачили\nПросвіт своєї весни!",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=30089",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-sam-smilyvyi",
+  "title": "Сміливий чоловік",
+  "author": "Володимир Самійленко",
+  "themes": [],
+  "text": "Я дуже сміливий: я не боюсь нікого\nСлабого;\nЗа правду битися готов я до загину\nЗ-за тину.\nНедавно я почав писать у всі газети\nПамфлети.\nЯ лаю сміло в них, не жалуючи шкури,\nТурнюри.\nЯ сміло всім кажу, що нам пора усім старатись\nНавчатись.\nЩо навіть темному народу просвітиться\nГодиться.\nОце я помістив новий трактат чималий\nВ журналі.\nТам я доказую, що ми живем неладно —\nДокладно.\nЩо вже нездатний той, що нам дійшовсь у спадок,\nПорядок.\nЯ так сказав: \"Тепер потрібне нам, панове,\nЩось нове...\"\nВ трактаті тім я говорив хоча не ясно,\nТа красно,\nІ сміливо я підписав під оним\nПсевдонім.",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=6251",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-ol-khatka",
+  "title": "На горі під лісом — біла хатка…",
+  "author": "Олег Ольжич",
+  "themes": [
+   "дім",
+   "природа"
+  ],
+  "text": "На горі під лісом — біла хатка.\nБіла дівчина виходить, біла цятка.\nНад горою вдень шовкове небо.\n(Як воно, шовкова в грудях туга).\n\nІ вночі під лісом хатка біла.\n(Ах навік, навік душа сп'яніла!..)\nНад горою оксамитне небо.\n(Чом так в грудях оксамитно-смутно?)",
+  "url": "https://www.ukrlib.com.ua/books/printit.php?tid=14029",
+  "source": "УкрЛіб"
+ },
+ {
+  "id": "c-lep-zhuravli",
+  "title": "Журавлі",
+  "author": "Богдан Лепкий",
+  "themes": [
+   "втрата",
+   "дім"
+  ],
+  "text": "Видиш, брате мій,\nТоваришу мій,\nВідлітають сірим шнурком\nЖуравлі в вирій.\n\nЧути: кру! кру! кру!\nВ чужині умру,\nЗаки море перелечу\nКрилонька зітру.\n\nМерехтить в очах\nБезконечний шлях,\nГине, гине в синіх хмарах\nСлід по журавлях.",
+  "url": "https://uk.wikisource.org/wiki/%D0%A1%D1%82%D1%80%D1%83%D0%BD%D0%B8/2/%D0%91%D0%BE%D0%B3%D0%B4%D0%B0%D0%BD_%D0%9B%D0%B5%D0%BF%D0%BA%D0%B8%D0%B9/%D0%96%D1%83%D1%80%D0%B0%D0%B2%D0%BB%D1%96",
+  "source": "Вікіджерела, антологія «Струни», 1922 р.",
+  "orig": true
+ }
+];
+const AUTHORS=[
+ {
+  "name": "Сергій Жадан",
+  "voice": "Ритмічна розмовна лірика, де кохання й війна стоять поруч із дорогою та містом.",
+  "themes": [
+   "кохання",
+   "війна",
+   "місто"
+  ],
+  "poems": [
+   {
+    "title": "Пливи, рибо, пливи...",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-29/statya/plivi-ribo-plivi",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "Ріка",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-80/statya/rika",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "Торкатись так, як торкаються книг...",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-64/statya/torkatis-tak-yak-torkayutsya-knig",
+    "where": "журнал «Посестри»"
+   }
+  ]
+ },
+ {
+  "name": "Максим Кривцов",
+  "voice": "Жива фронтова мова з іменами, побутом і несподіваною ніжністю.",
+  "themes": [
+   "війна",
+   "втрата"
+  ],
+  "poems": [
+   {
+    "title": "Він переїхав в Бучу",
+    "themes": [
+     "кохання",
+     "втрата",
+     "війна"
+    ],
+    "url": "https://vechir.media/vin-sluhav-stukit-serczya-divchynky-z-yakoyu-zasynav-u-malenkij-czokolnij-kvartyri-virsh-maksyma-kryvczova-poeta-voyina-yakogo-vbyla-rosiya/",
+    "where": "«Вечір»"
+   },
+   {
+    "title": "Хочу розповісти вам історію...",
+    "themes": [
+     "війна"
+    ],
+    "url": "https://life.nv.ua/ukr/lyudi/maksim-krivcov-ukrajinskiy-poet-i-viyskoviy-zaginuv-razom-iz-rudim-kotom-virsh-pro-kota-50382242.html",
+    "where": "NV"
+   }
+  ]
+ },
+ {
+  "name": "Павло Вишебаба",
+  "voice": "Римовані мелодійні вірші з фронту, близькі до пісні.",
+  "themes": [
+   "війна",
+   "кохання",
+   "надія"
+  ],
+  "poems": [
+   {
+    "title": "доньці",
+    "themes": [
+     "війна",
+     "кохання",
+     "дім"
+    ],
+    "url": "https://t.me/MyWar1PO/50",
+    "where": "Telegram-канал автора"
+   },
+   {
+    "title": "моє покоління",
+    "themes": [
+     "війна",
+     "надія"
+    ],
+    "url": "https://t.me/MyWar1PO/56",
+    "where": "Telegram-канал автора"
+   },
+   {
+    "title": "картини",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://t.me/MyWar1PO/58",
+    "where": "Telegram-канал автора"
+   }
+  ]
+ },
+ {
+  "name": "Катерина Калитко",
+  "voice": "Густа образна мова про тіло, пам'ять і любов під час війни.",
+  "themes": [
+   "війна",
+   "кохання",
+   "втрата"
+  ],
+  "poems": [
+   {
+    "title": "Любити серед війни – це...",
+    "themes": [
+     "кохання",
+     "війна"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-24/statya/lyubiti-sered-viyni-ce",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "Нам потім перевинайти слова...",
+    "themes": [
+     "війна",
+     "надія"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-6/statya/nam-potim-perevinayti-slova",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "Менше ніж за добу до початку війни...",
+    "themes": [
+     "кохання",
+     "війна"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-24/statya/menshe-nizh-za-dobu-do-pochatku-viyni",
+    "where": "журнал «Посестри»"
+   }
+  ]
+ },
+ {
+  "name": "Юлія Мусаковська",
+  "voice": "Чіткі образні вірші про дім, рани й обов'язок говорити.",
+  "themes": [
+   "війна",
+   "дім",
+   "кохання"
+  ],
+  "poems": [
+   {
+    "title": "Дім починається там, де закінчується війна...",
+    "themes": [
+     "дім",
+     "війна"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-46/statya/dim-pochinaetsya-tam-de-zakinchuetsya-viyna",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "Квітне магнолія в чужому саду...",
+    "themes": [
+     "війна",
+     "самотність"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-121/statya/kvitne-mahnoliya-v-chuzhomu-sadu",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "кожного ранку приходжу в сад...",
+    "themes": [
+     "природа",
+     "втрата"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-91/statya/kozhnoho-ranku-prykhodzhu-v-sad",
+    "where": "журнал «Посестри»"
+   }
+  ]
+ },
+ {
+  "name": "Ліна Костенко",
+  "voice": "Ясна, афористична лірика про людину, час, любов і гідність.",
+  "themes": [
+   "надія",
+   "кохання",
+   "природа"
+  ],
+  "poems": [
+   {
+    "title": "Крила",
+    "themes": [
+     "надія"
+    ],
+    "url": "https://tsn.ua/other/naykrascha-poeziya-na-usi-vipadki-zhittya-virshi-lini-kostenko-vid-yakih-schemit-v-serci-2556049.html",
+    "where": "ТСН"
+   },
+   {
+    "title": "Життя іде і все без коректур",
+    "themes": [
+     "надія"
+    ],
+    "url": "https://tsn.ua/other/naykrascha-poeziya-na-usi-vipadki-zhittya-virshi-lini-kostenko-vid-yakih-schemit-v-serci-2556049.html",
+    "where": "ТСН"
+   },
+   {
+    "title": "Доля",
+    "themes": [
+     "надія"
+    ],
+    "url": "https://tsn.ua/other/naykrascha-poeziya-na-usi-vipadki-zhittya-virshi-lini-kostenko-vid-yakih-schemit-v-serci-2556049.html",
+    "where": "ТСН"
+   },
+   {
+    "title": "Страшні слова, коли вони мовчать",
+    "themes": [],
+    "url": "https://tsn.ua/other/naykrascha-poeziya-na-usi-vipadki-zhittya-virshi-lini-kostenko-vid-yakih-schemit-v-serci-2556049.html",
+    "where": "ТСН"
+   },
+   {
+    "title": "І дощ, і сніг, і віхола, і вітер",
+    "themes": [
+     "природа"
+    ],
+    "url": "https://suspilne.media/culture/917435-poezia-zi-snigom-10-virsiv-ukrainskih-poetiv-ta-poetok-pro-zimu/",
+    "where": "Суспільне Культура"
+   }
+  ]
+ },
+ {
+  "name": "Галина Крук",
+  "voice": "Пряма, зібрана інтонація: ніжність і гнів без прикрас.",
+  "themes": [
+   "війна",
+   "кохання",
+   "втрата"
+  ],
+  "poems": [
+   {
+    "title": "дай мені часу до осені, дай мені слів...",
+    "themes": [
+     "кохання",
+     "природа"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-26/statya/day-meni-chasu-do-oseni-day-meni-sliv",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "Де твоє, смерте, жалó?..",
+    "themes": [
+     "втрата",
+     "надія"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-38/statya/de-tvoe-smerte-zhalo",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "Боже, не дай затихнути голосу люті",
+    "themes": [
+     "війна"
+    ],
+    "url": "https://chytomo.com/10-virshiv-pro-10-rokiv-vijny/",
+    "where": "«Читомо», добірка"
+   }
+  ]
+ },
+ {
+  "name": "Ярина Чорногуз",
+  "voice": "Напружений верлібр про війну, любов і пам'ять тіла.",
+  "themes": [
+   "війна",
+   "кохання",
+   "втрата"
+  ],
+  "poems": [
+   {
+    "title": "[залишене в окупації. 3]",
+    "themes": [
+     "війна",
+     "втрата"
+    ],
+    "url": "https://chytomo.com/stan-z-kryvavoi-krapli-koralom-11-novykh-virshiv-vijny/",
+    "where": "«Читомо», добірка"
+   },
+   {
+    "title": "[воєнна тиша]",
+    "themes": [
+     "війна",
+     "кохання"
+    ],
+    "url": "https://chytomo.com/10-virshiv-pro-10-rokiv-vijny/",
+    "where": "«Читомо», добірка"
+   }
+  ]
+ },
+ {
+  "name": "Артур Дронь",
+  "voice": "Тихі прості слова про близьких, побратимів і дім.",
+  "themes": [
+   "війна",
+   "кохання",
+   "дім"
+  ],
+  "poems": [
+   {
+    "title": "Інколи кажуть...",
+    "themes": [
+     "кохання",
+     "війна"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-189/statya/inkoly-kazhut",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "Кульбаби",
+    "themes": [
+     "дім",
+     "кохання"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-197/statya/kulbaby",
+    "where": "журнал «Посестри»"
+   }
+  ]
+ },
+ {
+  "name": "Мар'яна Савка",
+  "voice": "Співуча, світла інтонація, часто звернена до Бога й людей поруч.",
+  "themes": [
+   "надія",
+   "кохання"
+  ],
+  "poems": [
+   {
+    "title": "Нічого нового. Падлюки і віруси",
+    "themes": [
+     "надія"
+    ],
+    "url": "https://chytomo.com/pandemiia-ochyma-poetiv-9-virshiv-vid-zhadana-izdryka-kalytko-ta-inshykh/",
+    "where": "«Читомо», добірка"
+   },
+   {
+    "title": "Мій Господи, Ти, наковтавшись прогірклого диму...",
+    "themes": [
+     "надія",
+     "втрата"
+    ],
+    "url": "https://chytomo.com/vichna-pam-iat-tonke-prominnia-virshi-pro-nebesnu-sotniu/",
+    "where": "«Читомо», добірка"
+   }
+  ]
+ },
+ {
+  "name": "Остап Сливинський",
+  "voice": "Спокійний уважний верлібр, близький до розповіді.",
+  "themes": [
+   "надія",
+   "війна"
+  ],
+  "poems": [
+   {
+    "title": "Надія нишкне...",
+    "themes": [
+     "надія"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-156/statya/nadiya-nyshkne",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "Як сірники...",
+    "themes": [
+     "війна",
+     "надія"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-156/statya/yak-sirnyky",
+    "where": "журнал «Посестри»"
+   }
+  ]
+ },
+ {
+  "name": "Богдана Матіяш",
+  "voice": "Довгі рядки без розділових знаків, молитовне споглядання світу.",
+  "themes": [
+   "природа",
+   "надія",
+   "самотність"
+  ],
+  "poems": [
+   {
+    "title": "влітку найкраще видно красу Божого світу...",
+    "themes": [
+     "природа",
+     "самотність"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-105/statya/vlitku-naykrashche-vydno-krasu-bozhoho-svitu",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "хочу знову писати так як колись до війни...",
+    "themes": [
+     "війна",
+     "втрата"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-89/statya/khochu-znovu-pysaty-tak-yak-kolys-do-viyny",
+    "where": "журнал «Посестри»"
+   }
+  ]
+ },
+ {
+  "name": "Катерина Бабкіна",
+  "voice": "Вірші-історії з буденними деталями про любов і страх втрати.",
+  "themes": [
+   "кохання",
+   "дім",
+   "війна"
+  ],
+  "poems": [
+   {
+    "title": "Говорячи про любов, вони уникають давати речам та почуттям імена...",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-21/statya/govoryachi-pro-lyubov-voni-unikayut-davati-recham-ta-pochuttyam-imena",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "Я, здається, впав. За рікою дім...",
+    "themes": [
+     "дім",
+     "війна"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-21/statya/ya-zdaetsya-vpav-za-rikoyu-dim",
+    "where": "журнал «Посестри»"
+   }
+  ]
+ },
+ {
+  "name": "Дмитро Лазуткін",
+  "voice": "Енергійна чуттєва лірика з різким ритмом.",
+  "themes": [
+   "кохання",
+   "самотність",
+   "війна"
+  ],
+  "poems": [
+   {
+    "title": "Грудень",
+    "themes": [
+     "кохання",
+     "самотність"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-152/statya/hruden",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "вночі пливуть дерева нетутешні...",
+    "themes": [
+     "кохання",
+     "природа"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-100/statya/vnochi-plyvut-dereva-netuteshni",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "Відлига",
+    "themes": [
+     "війна"
+    ],
+    "url": "https://chytomo.com/rubajte-otut-poseredyni-na-rivni-sertsia-19-virshiv-vid-vijskovykh/",
+    "where": "«Читомо», добірка"
+   }
+  ]
+ },
+ {
+  "name": "Василь Симоненко",
+  "voice": "Пряма й відкрита лірика про людину, любов і Батьківщину.",
+  "themes": [
+   "надія",
+   "кохання",
+   "дім"
+  ],
+  "poems": [
+   {
+    "title": "Ти знаєш, що ти — людина?",
+    "themes": [
+     "надія"
+    ],
+    "url": "https://nv.ua/ukr/style/kultura/-28610.html",
+    "where": "NV"
+   },
+   {
+    "title": "Лебеді материнства",
+    "themes": [
+     "дім"
+    ],
+    "url": "https://nv.ua/ukr/style/kultura/-28610.html",
+    "where": "NV"
+   },
+   {
+    "title": "Я тебе не сприймаю за істину",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://life.nv.ua/ukr/lifestyle/intimna-lirika-ukrajinskih-klasikiv-romantichni-virshi-na-den-svyatogo-valentana-50303962.html",
+    "where": "NV"
+   }
+  ]
+ },
+ {
+  "name": "Василь Стус",
+  "voice": "Напружена внутрішня лірика про стійкість, пам’ять і любов.",
+  "themes": [
+   "надія",
+   "самотність",
+   "кохання"
+  ],
+  "poems": [
+   {
+    "title": "Як добре те, що смерті не боюсь я…",
+    "themes": [
+     "надія"
+    ],
+    "url": "https://posestry.eu/chitalniy-zal/statya/yak-dobre-te-scho-smerti-ne-boyus-ya",
+    "where": "читальня «Посестер»"
+   },
+   {
+    "title": "О земле втрачена, явися…",
+    "themes": [
+     "дім",
+     "самотність"
+    ],
+    "url": "https://posestry.eu/chitalniy-zal/statya/o-zemle-vtrachena-yavisya",
+    "where": "читальня «Посестер»"
+   },
+   {
+    "title": "Господи, гніву пречистого…",
+    "themes": [
+     "надія"
+    ],
+    "url": "https://posestry.eu/chitalniy-zal/statya/gospodi-gnivu-prechistogo",
+    "where": "читальня «Посестер»"
+   },
+   {
+    "title": "Не любити тебе — не можна",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://suspilne.media/culture/683252-e-cas-sob-ednatis-i-cas-zalisatisa-vilnim-10-virsiv-pro-kohanna-vid-ukrainskih-poetiv-ta-poetok/",
+    "where": "Суспільне Культура"
+   }
+  ]
+ },
+ {
+  "name": "Микола Вінграновський",
+  "voice": "Образна, м’яка лірика, де любов переплітається з природою.",
+  "themes": [
+   "кохання",
+   "природа"
+  ],
+  "poems": [
+   {
+    "title": "Кохана",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://suspilne.media/culture/683252-e-cas-sob-ednatis-i-cas-zalisatisa-vilnim-10-virsiv-pro-kohanna-vid-ukrainskih-poetiv-ta-poetok/",
+    "where": "Суспільне Культура"
+   },
+   {
+    "title": "Коли моя рука, то тиха, то лукава",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://life.nv.ua/ukr/lifestyle/intimna-lirika-ukrajinskih-klasikiv-romantichni-virshi-na-den-svyatogo-valentana-50303962.html",
+    "where": "NV"
+   },
+   {
+    "title": "Вже неминуче буде сніг",
+    "themes": [
+     "природа"
+    ],
+    "url": "https://suspilne.media/culture/917435-poezia-zi-snigom-10-virsiv-ukrainskih-poetiv-ta-poetok-pro-zimu/",
+    "where": "Суспільне Культура"
+   }
+  ]
+ },
+ {
+  "name": "Іван Драч",
+  "voice": "Метафорична поезія з несподіваними образами та сильним ритмом.",
+  "themes": [
+   "кохання",
+   "природа"
+  ],
+  "poems": [
+   {
+    "title": "Балада про соняшник",
+    "themes": [
+     "природа"
+    ],
+    "url": "https://life.nv.ua/ukr/art/bez-tebe-shcho-meni-bez-tebe-nema-mene-na-vsi-sviti-pjat-nashikh-uljublenikh-virshiv-ivana-dracha-2477218.html",
+    "where": "NV"
+   },
+   {
+    "title": "Без тебе світ — це тьмавий морок",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://life.nv.ua/ukr/art/bez-tebe-shcho-meni-bez-tebe-nema-mene-na-vsi-sviti-pjat-nashikh-uljublenikh-virshiv-ivana-dracha-2477218.html",
+    "where": "NV"
+   },
+   {
+    "title": "Етюд кохання",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://life.nv.ua/ukr/art/bez-tebe-shcho-meni-bez-tebe-nema-mene-na-vsi-sviti-pjat-nashikh-uljublenikh-virshiv-ivana-dracha-2477218.html",
+    "where": "NV"
+   }
+  ]
+ },
+ {
+  "name": "Дмитро Павличко",
+  "voice": "Співуча лірика; один із віршів відомий як пісня.",
+  "themes": [
+   "дім",
+   "кохання"
+  ],
+  "poems": [
+   {
+    "title": "Два кольори",
+    "themes": [
+     "дім",
+     "кохання"
+    ],
+    "url": "https://fakty.com.ua/ua/ukraine/20230129-dva-kolory-ta-prorocztvo-najvidomishi-virshi-dmytra-pavlychka/",
+    "where": "Факти"
+   },
+   {
+    "title": "Пророцтво",
+    "themes": [],
+    "url": "https://fakty.com.ua/ua/ukraine/20230129-dva-kolory-ta-prorocztvo-najvidomishi-virshi-dmytra-pavlychka/",
+    "where": "Факти"
+   }
+  ]
+ },
+ {
+  "name": "Юрій Іздрик",
+  "voice": "Ритмічна розмовна лірика про близькість і стосунки.",
+  "themes": [
+   "кохання",
+   "самотність"
+  ],
+  "poems": [
+   {
+    "title": "Молитва",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://suspilne.media/culture/964225-10-virsiv-uria-izdrika-pro-lubov-stosunki-ta-zitta/",
+    "where": "Суспільне Культура"
+   },
+   {
+    "title": "Інший",
+    "themes": [
+     "самотність",
+     "кохання"
+    ],
+    "url": "https://suspilne.media/culture/964225-10-virsiv-uria-izdrika-pro-lubov-stosunki-ta-zitta/",
+    "where": "Суспільне Культура"
+   },
+   {
+    "title": "Коли за тобою скучаю чорно",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://suspilne.media/culture/964225-10-virsiv-uria-izdrika-pro-lubov-stosunki-ta-zitta/",
+    "where": "Суспільне Культура"
+   }
+  ]
+ },
+ {
+  "name": "Оксана Забужко",
+  "voice": "Пристрасна, інтелектуальна любовна лірика.",
+  "themes": [
+   "кохання"
+  ],
+  "poems": [
+   {
+    "title": "Любов",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://suspilne.media/culture/683252-e-cas-sob-ednatis-i-cas-zalisatisa-vilnim-10-virsiv-pro-kohanna-vid-ukrainskih-poetiv-ta-poetok/",
+    "where": "Суспільне Культура"
+   },
+   {
+    "title": "Ти не мій, ти не мій, ти не мій…",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://suspilne.media/culture/683252-e-cas-sob-ednatis-i-cas-zalisatisa-vilnim-10-virsiv-pro-kohanna-vid-ukrainskih-poetiv-ta-poetok/",
+    "where": "Суспільне Культура"
+   }
+  ]
+ },
+ {
+  "name": "Маріанна Кіяновська",
+  "voice": "Стисла, зосереджена поезія без зайвих слів.",
+  "themes": [
+   "природа",
+   "війна"
+  ],
+  "poems": [
+   {
+    "title": "зустрінемося...",
+    "themes": [
+     "надія"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-211/statya/zustrinemosya",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "блискавка в снігах...",
+    "themes": [
+     "війна"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-211/statya/blyskavka-v-snihakh",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "Бог вийняв мене із часу – навчив ходити...",
+    "themes": [
+     "природа"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-153/statya/boh-vyynyav-mene-iz-chasu-navchyv-khodyty",
+    "where": "журнал «Посестри»"
+   }
+  ]
+ },
+ {
+  "name": "Наталка Білоцерківець",
+  "voice": "Вдумлива лірика про час, пам’ять і дитинство.",
+  "themes": [
+   "природа",
+   "надія"
+  ],
+  "poems": [
+   {
+    "title": "Вино ангелів",
+    "themes": [
+     "кохання"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-22/statya/vino-angeliv",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "Діти",
+    "themes": [
+     "надія"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-22/statya/diti",
+    "where": "журнал «Посестри»"
+   },
+   {
+    "title": "Перед грозою",
+    "themes": [
+     "природа"
+    ],
+    "url": "https://posestry.eu/zhurnal/no-22/statya/pered-grozoyu",
+    "where": "журнал «Посестри»"
+   }
+  ]
+ },
+ {
+  "name": "Євген Плужник",
+  "voice": "Стримана, тиха лірика. Тексти поки не вбудовані: строк охорони спливає 1 січня 2027 року.",
+  "themes": [
+   "природа"
+  ],
+  "poems": [
+   {
+    "title": "Вчись у природи творчого спокою",
+    "themes": [
+     "природа"
+    ],
+    "url": "https://uk.wikisource.org/wiki/%D0%A0%D0%B0%D0%BD%D0%BD%D1%8F_%D0%BE%D1%81%D1%96%D0%BD%D1%8C/%D0%92%D1%87%D0%B8%D1%81%D1%8C_%D1%83_%D0%BF%D1%80%D0%B8%D1%80%D0%BE%D0%B4%D0%B8_%D1%82%D0%B2%D0%BE%D1%80%D1%87%D0%BE%D0%B3%D0%BE_%D1%81%D0%BF%D0%BE%D0%BA%D0%BE%D1%8E",
+    "where": "Вікіджерела"
+   }
+  ]
+ },
+ {
+  "name": "Михайль Семенко",
+  "voice": "Експериментальна, гостра поезія футуриста. Тексти не вбудовані, доки не перевірено строк охорони.",
+  "themes": [
+   "самотність",
+   "природа"
+  ],
+  "poems": [
+   {
+    "title": "Осінь",
+    "themes": [
+     "кохання",
+     "самотність",
+     "природа"
+    ],
+    "url": "https://uk.wikisource.org/wiki/%D0%90%D1%80%D1%96%D1%97_%D1%82%D1%80%D1%8C%D0%BE%D1%85_%D0%9F%27%D1%94%D1%80%D0%BE/1/%D0%9E%D1%81%D1%96%D0%BD%D1%8C",
+    "where": "Вікіджерела"
+   },
+   {
+    "title": "Патаґонія",
+    "themes": [
+     "втрата",
+     "самотність"
+    ],
+    "url": "https://uk.wikisource.org/wiki/%D0%90%D1%80%D1%96%D1%97_%D1%82%D1%80%D1%8C%D0%BE%D1%85_%D0%9F%27%D1%94%D1%80%D0%BE/3/%D0%9F%D0%B0%D1%82%D0%B0%D2%91%D0%BE%D0%BD%D1%96%D1%8F",
+    "where": "Вікіджерела"
+   }
+  ]
+ }
+];
+const COLS=["poems","state","air","notes","settings"];
+const $=id=>document.getElementById(id);
+const el=(tag,props,...kids)=>{const n=document.createElement(tag);if(props)for(const[k,v]of Object.entries(props)){if(k==="onclick")n.addEventListener("click",v);else if(k in n)n[k]=v;else n.setAttribute(k,v);}n.append(...kids.filter(k=>k!=null));return n;};
+const uid=()=>Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);
+const copy=v=>v===undefined||v===null?v:JSON.parse(JSON.stringify(v));
+
+/* ---------- сховище ---------- */
+const store=(()=>{
+  const base={},over={},queues=new Map(),failed=new Map(),ready={},open={};
+  const read=new Set();
+  COLS.forEach(c=>{base[c]=new Map();over[c]=new Map();ready[c]=new Promise(r=>open[c]=()=>{read.add(c);r();});});
+  let mode="loading",backend=null,busy=0,saved=false,slow=false,seq=0;
+  const listeners=[];
+  const emit=()=>{status();listeners.forEach(f=>f());};
+  function view(col){
+    const m=new Map(base[col]);
+    for(const[id,op]of over[col]){if(op.value===null)m.delete(id);else m.set(id,op.value);}
+    return m;
+  }
+  function status(){
+    const s=$("status"),b=$("banner"),t=$("banner-text");
+    let text,bad=false,warn="";
+    const where=mode==="db"?"у вашому сховищі":"у цьому браузері";
+    if(failed.size){text="Не збереглося";bad=true;warn="Зміни ("+failed.size+") не збереглися. Вони видні лише до закриття сторінки.";}
+    else if(mode==="loading"){text=busy?"Ще не збережено, чекаю сховище…":slow?"Сховище довго не відповідає":"Підключаю сховище…";}
+    else if(busy)text=[...queues.keys()].some(k=>!read.has(k.split("/")[0]))?"Ще не збережено, чекаю сховище…":"Зберігається…";
+    else if(mode==="memory"){text="Без збереження";bad=true;}
+    else text=saved?"Збережено "+where:"Записи зберігаються "+where;
+    if(!warn){
+      if(mode==="local"&&window.claude)warn="Хмарне сховище недоступне. Записи лишаться тільки в цьому браузері, зробіть копію.";
+      if(mode==="memory")warn="Браузер не дає нічого зберігати. Скопіюйте копію, перш ніж закривати сторінку.";
+      if(mode==="loading"&&slow)warn="Сховище не відповідає. Вбудовані вірші доступні, нові записи поки не збережені.";
+    }
+    s.textContent=text;s.classList.toggle("bad",bad);
+    b.hidden=!warn;t.textContent=warn;$("retry").hidden=!failed.size;
+  }
+  function pump(col,id){
+    const key=col+"/"+id,q=queues.get(key);
+    if(!q||q.running)return;
+    q.running=true;
+    (async()=>{
+      await ready[col];
+      while(over[col].has(id)&&over[col].get(id).seq!==q.done){
+        const op=over[col].get(id);
+        try{
+          await backend.write(col,id,op.value);
+          q.done=op.seq;
+          if(op.value===null)base[col].delete(id);else base[col].set(id,op.value);
+          if(over[col].get(id)===op){over[col].delete(id);}
+          failed.delete(key);saved=true;
+        }catch(e){console.warn("Запис не вдався",col,e&&e.message);failed.set(key,[col,id]);break;}
+      }
+      q.running=false;busy--;queues.delete(key);emit();
+    })();
+  }
+  function write(col,id,value){
+    over[col].set(id,{value:copy(value),seq:++seq});
+    const key=col+"/"+id;
+    failed.delete(key);
+    if(!queues.has(key)){queues.set(key,{running:false,done:0});busy++;}
+    emit();pump(col,id);
+  }
+  const done=(col,id)=>new Promise(res=>{const key=col+"/"+id,check=()=>queues.has(key)?setTimeout(check,100):res(!failed.has(key));check();});
+  function drop(col,id){over[col].delete(id);failed.delete(col+"/"+id);emit();}
+  function localBackend(){
+    const P="poetry-live:";let ok=true;const broken=new Set();
+    try{localStorage.setItem(P+"probe","1");localStorage.removeItem(P+"probe");}catch(e){ok=false;}
+    const load=col=>{
+      try{
+        const raw=localStorage.getItem(P+col);
+        if(raw)return new Map(Object.entries(JSON.parse(raw)));
+      }catch(e){broken.add(col);console.warn("Пошкоджені локальні дані",col);}
+      return new Map();
+    };
+    COLS.forEach(c=>{if(ok)base[c]=load(c);open[c]();});
+    window.addEventListener("storage",e=>{const c=(e.key||"").slice(P.length);if(COLS.includes(c)){base[c]=load(c);emit();}});
+    mode=ok?"local":"memory";
+    backend={async write(col,id,value){
+      if(!ok)throw new Error("localStorage недоступний");
+      if(broken.has(col))throw new Error("наявні дані пошкоджені, не перезаписую");
+      const m=load(col);
+      if(value===null)m.delete(id);else m.set(id,value);
+      localStorage.setItem(P+col,JSON.stringify(Object.fromEntries(m)));
+    }};
+  }
+  function dbBackend(db,userId){
+    const root="data/users/"+userId;
+    const refs={};
+    COLS.forEach(c=>{
+      refs[c]=db.collection(c==="poems"?root:root+"/lists/"+c);
+      refs[c].onSnapshot(snap=>{
+        const m=new Map();
+        (snap.docs||[]).forEach(d=>{const data=d.data();if(data)m.set(d.id,copy(data));});
+        base[c]=m;if(!snap.metadata?.fromCache)open[c]();emit();
+      },err=>{console.warn("Читання не вдалося",c,err&&err.message);slow=true;emit();});
+    });
+    mode="db";
+    backend={async write(col,id,value){
+      const ref=refs[col].doc(id);
+      if(value===null)await ref.delete();else await ref.set(value);
+    }};
+    setTimeout(()=>{if(busy){slow=true;$("banner").hidden=false;$("banner-text").textContent="Сховище не відповідає. Останні зміни ще не збережені.";}},30000);
+  }
+  async function init(){
+    const slowTimer=setTimeout(()=>{slow=true;emit();},15000);
+    let db=null,userId=null;
+    if(window.claude){
+      try{
+        const limit=new Promise(r=>setTimeout(()=>r([null,null]),65000));
+        const[d,u]=await Promise.race([Promise.all([window.claude.use?.("db"),window.claude.use?.("user")]),limit]);
+        if(d&&u){userId=await Promise.race([u.id(),limit.then(()=>null)]);if(userId)db=d;}
+      }catch(e){console.warn("Сховище недоступне",e&&e.message);}
+    }
+    clearTimeout(slowTimer);slow=false;
+    try{if(db)dbBackend(db,userId);else localBackend();}
+    catch(e){console.warn("Сховище недоступне",e&&e.message);localBackend();}
+    emit();
+  }
+  return{
+    init,view,done,drop,
+    get:(col,id)=>view(col).get(id),
+    set:(col,id,v)=>write(col,id,v),
+    del:(col,id)=>write(col,id,null),
+    retry(){[...failed.values()].forEach(([c,id])=>{const op=over[c].get(id);if(op)write(c,id,op.value);});},
+    pending:()=>busy>0||failed.size>0,
+    onChange:f=>listeners.push(f)
+  };
+})();
+
+/* ---------- дані ---------- */
+const safeUrl=u=>{try{const x=new URL(u);return x.protocol==="http:"||x.protocol==="https:"?x.href:"";}catch(e){return"";}};
+const norm=s=>String(s||"").toLowerCase().replace(/[’ʼ‘`]/g,"'").replace(/\u0301/g,"");
+const cleanText=s=>String(s).replace(/\r\n?/g,"\n").replace(/^(?:[ \t]*\n)+/,"").replace(/\s+$/,"");
+/* сайти часто копіюються з порожнім рядком після кожного рядка: прибираємо лише його, слова не змінюються */
+function tidy(s){
+  const L=cleanText(s).replace(/\u00a0/g," ").split("\n").map(l=>l.trimEnd()),gaps=[];let run=0;
+  L.slice(1).forEach(l=>{if(l){gaps.push(run);run=0;}else run++;});
+  const dbl=gaps.length>3&&gaps.filter(g=>g>0).length/gaps.length>=.8,out=[];run=0;
+  L.forEach(l=>{if(!l){run++;return;}if(out.length&&run>=(dbl?2:1))out.push("");out.push(l);run=0;});
+  return out.join("\n");
+}
+const firstLine=t=>(t.split("\n").find(l=>l.trim())||"Без назви").trim().slice(0,80);
+function allPoems(){
+  const mine=[...store.view("poems")].map(([id,p])=>({...p,id,classic:false})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  return mine.concat(CLASSICS.map(p=>({...p,classic:true})));
+}
+const poemById=id=>allPoems().find(p=>p.id===id);
+const meta=id=>({fav:false,reads:[],note:"",...(store.get("state",id)||{})});
+const setMeta=(id,patch)=>store.set("state",id,{...meta(id),...patch});
+function seconds(text){
+  const words=(text.match(/[\p{L}\p{N}’'ʼ-]+/gu)||[]).length;
+  const stanzas=text.split(/\n\s*\n/).length;
+  return Math.round(words*0.55+stanzas*2);
+}
+const duration=s=>{const r=Math.max(5,Math.round(s/5)*5),m=Math.floor(r/60),x=r%60;return"≈ "+(m?m+" хв"+(x?" "+x+" с":""):x+" с");};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+const human=iso=>{const[y,m,d]=iso.split("-");return d+"."+m+"."+y;};
+function queueIds(){
+  const known=new Set(allPoems().map(p=>p.id));
+  return[...store.view("air")].filter(([id])=>known.has(id)).sort((a,b)=>a[1].order-b[1].order||a[0].localeCompare(b[0])).map(([id])=>id);
+}
+function enqueue(id){
+  if(store.get("air",id))return;
+  const max=Math.max(0,...[...store.view("air").values()].map(v=>v.order||0));
+  store.set("air",id,{order:max+1});
+}
+function move(id,dir){
+  const ids=queueIds(),i=ids.indexOf(id),j=i+dir;
+  if(i<0||j<0||j>=ids.length)return;
+  [ids[i],ids[j]]=[ids[j],ids[i]];
+  ids.forEach((x,n)=>{if(store.get("air",x).order!==n+1)store.set("air",x,{order:n+1});});
+}
+
+function toast(text,label,action,ms){
+  const t=el("div",{className:"toast"},el("span",{textContent:text}));
+  if(label)t.append(el("button",{type:"button",textContent:label,onclick:()=>{action();t.remove();}}));
+  $("toasts").append(t);
+  setTimeout(()=>t.remove(),ms||(label?12000:3000));
+}
+
+/* ---------- бібліотека ---------- */
+let view="library",selected=null,theme="",shownSig="";
+function filtered(){
+  const q=norm($("q").value.trim()),scope=$("scope").value;
+  const who=$("author").value;
+  return allPoems().filter(p=>{
+    if(who&&(p.author||"Без автора")!==who)return false;
+    const m=meta(p.id);
+    if(scope==="mine"&&p.classic)return false;
+    if(scope==="classic"&&!p.classic)return false;
+    if(scope==="fav"&&!m.fav)return false;
+    if(scope==="read"&&!m.reads.length)return false;
+    if(scope==="unread"&&m.reads.length)return false;
+    if(theme&&!(p.themes||[]).includes(theme))return false;
+    return!q||norm(p.title+"\n"+p.author+"\n"+p.text).includes(q);
+  });
+}
+function paintAuthors(){
+  const s=$("author"),names=[...new Set(allPoems().map(p=>p.author||"Без автора"))].sort((a,b)=>a.localeCompare(b,"uk"));
+  const sig=names.join("\n");
+  if(s.dataset.sig===sig)return;
+  s.dataset.sig=sig;
+  const v=s.value;
+  s.replaceChildren(el("option",{value:"",textContent:"Усі автори"}),...names.map(n=>el("option",{value:n,textContent:n})));
+  s.value=names.includes(v)?v:"";
+}
+function renderList(){
+  paintAuthors();
+  const items=filtered(),list=$("list");
+  const focus=document.activeElement&&list.contains(document.activeElement)?document.activeElement.dataset.id:null;
+  list.replaceChildren(...items.map(p=>{
+    const m=meta(p.id);
+    const bits=[p.author||"Без автора",duration(seconds(p.text))];
+    if(p.classic)bits.push("вільна класика");
+    if(m.fav)bits.push("улюблене");
+    if(m.reads.length)bits.push("читав "+human(m.reads[m.reads.length-1]));
+    const b=el("button",{type:"button",onclick:()=>select(p.id,true)},el("b",{textContent:p.title}),el("span",{textContent:bits.join(" · ")}));
+    b.dataset.id=p.id;
+    if(p.id===selected)b.setAttribute("aria-current","true");
+    return el("li",null,b);
+  }));
+  if(focus)list.querySelector('[data-id="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
+  $("count").textContent=items.length?"Віршів: "+items.length:"Нічого не знайшлося. Змініть пошук чи тему або додайте вірш.";
+}
+function select(id,open){
+  flushNote();selected=id;$("d-confirm").hidden=true;
+  if(open){$("v-library").classList.add("open");if(matchMedia("(max-width:860px)").matches)scrollTo(0,0);}
+  renderList();renderDetail();
+}
+function renderDetail(){
+  let p=selected&&poemById(selected);
+  if(!p&&!$("v-library").classList.contains("open")){p=filtered()[0];if(p){selected=p.id;renderList();}}
+  $("d-empty").hidden=!!p;$("d-body").hidden=!p;
+  if(!p){shownSig="";return;}
+  const m=meta(p.id);
+  const sig=JSON.stringify([p.id,p.title,p.author,p.text,p.themes,p.url]);
+  const note=$("d-note");
+  if(note.dataset.id!==p.id){note.dataset.id=p.id;note.value=m.note;}
+  else if(document.activeElement!==note&&!noteTimer)note.value=m.note;
+  if(sig!==shownSig){
+    shownSig=sig;
+    $("d-title").textContent=p.title;
+    $("d-author").textContent=p.author||"Без автора";
+    $("d-text").textContent=p.text;
+    $("d-tags").replaceChildren(...(p.themes||[]).map(t=>el("span",{textContent:t})));
+    const src=$("d-source"),u=safeUrl(p.url);
+    src.replaceChildren();
+    if(u)src.append("Джерело: ",el("a",{href:u,target:"_blank",rel:"noopener",textContent:p.source||new URL(u).hostname}));
+    if(p.orig)src.append(". Орфографія видання збережена.");
+  }
+  $("d-meta").textContent=duration(seconds(p.text))+(p.classic?" · вільна класика":"")+(m.reads.length?" · читав в ефірі: "+m.reads.slice(-5).map(human).join(", "):"");
+  $("d-fav").setAttribute("aria-pressed",m.fav);
+  $("d-fav").textContent=m.fav?"В улюблених":"Улюблене";
+  const read=m.reads.includes(today());
+  $("d-read").disabled=read;$("d-read").textContent=read?"Прочитано сьогодні":"Читав сьогодні";
+  $("d-unread").hidden=!m.reads.length;
+  const inQ=!!store.get("air",p.id);
+  $("d-queue").textContent=inQ?"Уже в списку ефіру":"У список ефіру";$("d-queue").disabled=inQ;
+  $("d-own").hidden=p.classic||!$("d-confirm").hidden;
+}
+let noteTimer=null,noteJob=null;
+function scheduleNote(id,value){
+  clearTimeout(noteTimer);
+  if(noteJob&&noteJob.id!==id)flushNote();
+  noteJob={id,value};noteTimer=setTimeout(flushNote,700);
+}
+function flushNote(){
+  clearTimeout(noteTimer);noteTimer=null;
+  const j=noteJob;noteJob=null;
+  if(j&&meta(j.id).note!==j.value)setMeta(j.id,{note:j.value});
+}
+
+/* ---------- форма ---------- */
+let editing=null,formThemes=new Set(),pendingFill=null,formClean="";
+const formValues=()=>JSON.stringify([$("f-title").value,$("f-author").value,$("f-url").value,$("f-text").value,[...formThemes].sort()]);
+const formDirty=()=>formValues()!==formClean&&!!($("f-text").value.trim()||editing);
+function paintFormThemes(){
+  $("f-themes").replaceChildren(...THEMES.map(t=>el("button",{type:"button",textContent:t,"aria-pressed":String(formThemes.has(t)),onclick:e=>{
+    formThemes.has(t)?formThemes.delete(t):formThemes.add(t);e.currentTarget.setAttribute("aria-pressed",formThemes.has(t));}})));
+}
+function fillForm(data,id){
+  editing=id||null;
+  $("f-title").value=data.title||"";$("f-author").value=data.author||"";
+  $("f-url").value=data.url||"";$("f-text").value=data.text||"";
+  formThemes=new Set(data.themes||[]);paintFormThemes();
+  $("f-head").textContent=editing?"Редагування":"Новий вірш";
+  $("f-cancel").textContent=editing?"Скасувати":"Очистити";
+  $("f-msg").textContent="";$("f-replace").hidden=true;
+  formClean=formValues();
+}
+function openForm(data,id){
+  show("add");mode(false);
+  if(formDirty()){pendingFill=[data,id];$("f-replace").hidden=false;return;}
+  fillForm(data,id);
+  if(!id)$("f-text").focus();
+}
+function savePoem(){
+  const text=cleanText($("f-text").value),url=$("f-url").value.trim();
+  if(!text){$("f-msg").textContent="Вставте текст вірша.";$("f-text").focus();return;}
+  if(url&&!safeUrl(url)){$("f-msg").textContent="Посилання має починатися з http:// або https://";$("f-url").focus();return;}
+  const id=editing||"p-"+uid(),old=editing&&store.get("poems",editing);
+  store.set("poems",id,{title:$("f-title").value.trim()||firstLine(text),author:$("f-author").value.trim(),themes:THEMES.filter(t=>formThemes.has(t)),url,text,createdAt:old?.createdAt||Date.now(),updatedAt:Date.now()});
+  fillForm({});
+  selected=id;show("library");$("q").value="";$("scope").value="all";theme="";paintThemes();select(id,true);
+}
+function mode(many){
+  $("one").hidden=many;$("many").hidden=!many;
+  $("m-one").setAttribute("aria-pressed",!many);$("m-many").setAttribute("aria-pressed",many);
+}
+let parsed=[];
+function parseBulk(src){
+  return src.replace(/\r\n?/g,"\n").split(/^[ \t]*={3,}[ \t]*$/m).map(cleanText).filter(Boolean).map(block=>{
+    const lines=block.split("\n"),p={title:"",author:"",url:"",themes:[],text:""},unknown=[];
+    let i=0;
+    for(;i<lines.length;i++){
+      const m=lines[i].match(/^\s*(Назва|Автор|Теми|Джерело)\s*:\s*(.*)$/i);
+      if(!m)break;
+      const k=m[1].toLowerCase(),v=m[2].trim();
+      if(k==="назва")p.title=v;else if(k==="автор")p.author=v;else if(k==="джерело")p.url=v;
+      else v.split(/[,;]/).map(x=>x.trim().toLowerCase()).filter(Boolean).forEach(t=>THEMES.includes(t)?p.themes.push(t):unknown.push(t));
+    }
+    p.text=cleanText(lines.slice(i).join("\n"));
+    p.title=p.title||firstLine(p.text);
+    p.warn=[];
+    if(!p.text)p.warn.push("немає тексту, не збережеться");
+    if(unknown.length)p.warn.push("невідомі теми: "+unknown.join(", "));
+    if(p.url&&!safeUrl(p.url)){p.warn.push("посилання без http, не додам");p.url="";}
+    return p;
+  });
+}
+function previewBulk(){
+  parsed=parseBulk($("bulk").value);
+  const ok=parsed.filter(p=>p.text).length;
+  $("bulk-preview").replaceChildren(...parsed.map(p=>el("div",{className:"card"},
+    el("h3",{textContent:p.title}),
+    el("p",{className:"mute",textContent:[p.author||"Без автора",p.themes.join(", "),p.url,"рядків: "+p.text.split("\n").filter(l=>l.trim()).length].filter(Boolean).join(" · ")}),
+    p.warn.length?el("p",{textContent:"Увага: "+p.warn.join("; ")}):null,
+    el("div",{className:"preview",textContent:p.text}))));
+  $("bulk-msg").textContent=parsed.length?"Перевірте й збережіть.":"Немає що зберігати.";
+  $("bulk-save").disabled=!ok;$("bulk-save").textContent=ok?"Зберегти "+ok:"Зберегти";
+}
+function saveBulk(){
+  const list=parsed.filter(p=>p.text),now=Date.now();
+  list.forEach((p,i)=>store.set("poems","p-"+uid(),{title:p.title,author:p.author,themes:[...new Set(p.themes)],url:p.url,text:p.text,createdAt:now-i,updatedAt:now}));
+  $("bulk").value="";parsed=[];$("bulk-preview").replaceChildren();$("bulk-save").disabled=true;$("bulk-save").textContent="Зберегти";$("bulk-msg").textContent="";
+  show("library");$("scope").value="mine";renderList();toast("Додано віршів: "+list.length);
+}
+
+/* ---------- список, нотатки, автори ---------- */
+function renderQueue(){
+  renderProgram();
+  const ids=queueIds(),box=$("queue");
+  $("qcount").textContent=ids.length?"("+ids.length+")":"";
+  $("queue-start").disabled=!ids.length;
+  const total=ids.reduce((s,id)=>s+seconds(poemById(id).text),0);
+  $("queue-sum").textContent=ids.length?"Віршів: "+ids.length+", читання "+duration(total):"Список порожній. Додайте вірші з бібліотеки кнопкою «У список ефіру».";
+  const a=document.activeElement,keep=a&&box.contains(a)?[a.dataset.id,a.dataset.act]:null;
+  box.replaceChildren(...ids.map((id,i)=>{
+    const p=poemById(id);
+    const btn=(act,text,label,fn,off)=>{const b=el("button",{type:"button",textContent:text,"aria-label":label,disabled:!!off,onclick:fn});b.dataset.id=id;b.dataset.act=act;return b;};
+    return el("li",null,
+      el("div",{className:"grow"},el("b",{textContent:(i+1)+". "+p.title}),el("div",{className:"mute",textContent:(p.author||"Без автора")+" · "+duration(seconds(p.text))})),
+      el("div",{className:"row"},
+        btn("up","↑","Вище: "+p.title,()=>move(id,-1),i===0),
+        btn("down","↓","Нижче: "+p.title,()=>move(id,1),i===ids.length-1),
+        btn("go","Читати","Читати: "+p.title,()=>openAir(id)),
+        btn("rm","Прибрати","Прибрати: "+p.title,()=>{const v=store.get("air",id);store.del("air",id);toast("Прибрано зі списку","Повернути",()=>store.set("air",id,v));})));
+  }));
+  if(keep){const b=box.querySelector('[data-id="'+CSS.escape(keep[0])+'"][data-act="'+keep[1]+'"]');if(b&&!b.disabled)b.focus({preventScroll:true});}
+}
+const noteTimers=new Map();
+function flushGeneral(id){
+  const t=noteTimers.get(id);if(!t)return;
+  clearTimeout(t.timer);noteTimers.delete(id);
+  const old=store.get("notes",id);
+  if(old&&old.text!==t.value)store.set("notes",id,{...old,text:t.value,updatedAt:Date.now()});
+}
+function renderNotes(){
+  const box=$("notes"),notes=[...store.view("notes")].sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
+  const have=new Map([...box.querySelectorAll("[data-note]")].map(n=>[n.dataset.note,n]));
+  notes.forEach(([id,n],i)=>{
+    let card=have.get(id);
+    if(!card){
+      const ta=el("textarea",{rows:5,"aria-label":"Текст нотатки",value:n.text||""});
+      ta.addEventListener("input",()=>{const t=noteTimers.get(id);if(t)clearTimeout(t.timer);noteTimers.set(id,{value:ta.value,timer:setTimeout(()=>flushGeneral(id),700)});});
+      ta.addEventListener("blur",()=>flushGeneral(id));
+      const del=el("button",{type:"button",textContent:"Видалити"});
+      const conf=el("div",{className:"confirm",hidden:true},el("span",{textContent:"Видалити цю нотатку?"}),
+        el("button",{type:"button",className:"live",textContent:"Видалити",onclick:()=>{
+          flushGeneral(id);const old=store.get("notes",id);store.del("notes",id);
+          toast("Нотатку видалено","Повернути",()=>store.set("notes",id,old));}}),
+        el("button",{type:"button",textContent:"Лишити",onclick:()=>{conf.hidden=true;del.hidden=false;}}));
+      del.addEventListener("click",()=>{conf.hidden=false;del.hidden=true;});
+      card=el("div",{className:"card stack"},ta,el("div",{className:"row"},del),conf);
+      card.dataset.note=id;
+    }else{
+      const ta=card.querySelector("textarea");
+      if(document.activeElement!==ta&&!noteTimers.has(id)&&ta.value!==n.text)ta.value=n.text||"";
+    }
+    have.delete(id);
+    if(box.children[i]!==card)box.insertBefore(card,box.children[i]||null);
+  });
+  have.forEach(n=>n.remove());
+}
+function renderAuthors(){
+  const mine=[...store.view("poems").values()].map(p=>norm(p.author+"|"+p.title));
+  $("authors").replaceChildren(...AUTHORS.map(a=>el("div",{className:"author"},
+    el("h3",{textContent:a.name}),el("p",{textContent:a.voice}),el("p",{className:"mute",textContent:a.themes.join(", ")}),
+    el("ul",null,...a.poems.map(p=>{
+      const added=mine.includes(norm(a.name+"|"+p.title));
+      return el("li",null,
+        el("div",null,el("div",{textContent:p.title}),el("a",{href:p.url,target:"_blank",rel:"noopener",textContent:"Читати: "+p.where})),
+        el("button",{type:"button",textContent:added?"Уже додано":"Додати текст",disabled:added,onclick:()=>openForm({title:p.title,author:a.name,themes:p.themes,url:p.url})}));
+    })))));
+}
+
+/* ---------- швидке наповнення ---------- */
+const QF=AUTHORS.flatMap(a=>a.poems.map(p=>({...p,author:a.name,key:a.name+"|"+p.title})));
+const qf={only:null,open:false,key:null,skipped:new Set(),saving:false,last:null};
+const addedKeys=()=>new Set([...store.view("poems").values()].map(p=>norm(p.author+"|"+p.title)));
+const qfList=()=>qf.only?qf.only.map(k=>QF.find(x=>x.key===k)).filter(Boolean):QF;
+const qfItem=()=>QF.find(x=>x.key===qf.key);
+function qfNext(){
+  const have=addedKeys();
+  qf.key=qfList().find(x=>!have.has(norm(x.key))&&!qf.skipped.has(x.key))?.key||null;
+  $("qf-paste").value="";$("qf-save").hidden=true;
+}
+function renderQuick(){
+  $("qf").hidden=!qf.open;$("qf-toggle").setAttribute("aria-pressed",qf.open);
+  $("qf-toggle").textContent=qf.open?"Закрити наповнення":"Швидке наповнення";
+  $("authors").hidden=qf.open;
+  if(!qf.open)return;
+  const have=addedKeys();
+  if(!qf.saving&&(!qf.key||have.has(norm(qf.key))))qfNext();
+  const x=qfItem(),list=qfList(),added=list.filter(i=>have.has(norm(i.key))&&!(qf.saving&&i.key===qf.key)).length;
+  $("qf-count").textContent=(qf.only?"Програма «Перший ефір». ":"")+"Додано "+added+" з "+list.length+(qf.skipped.size?" · пропущено "+qf.skipped.size:"");
+  $("qf-cur").hidden=!x;$("qf-end").hidden=!!x;
+  if(x){
+    $("qf-author").textContent=x.author;$("qf-title").textContent=x.title;
+    $("qf-link").href=x.url;$("qf-link").textContent="Відкрити джерело: "+x.where;
+  }else{
+    $("qf-end-text").textContent=qf.skipped.size?"Список пройдено.":"Усі вірші зі списку додані.";
+    $("qf-again").hidden=!qf.skipped.size;
+  }
+  $("qf-skip").disabled=qf.saving;$("qf-save").disabled=qf.saving;$("qf-undo").disabled=qf.saving;
+}
+async function qfAdd(raw){
+  const x=qfItem(),msg=$("qf-msg");
+  if(!x||qf.saving)return;
+  const text=tidy(raw);
+  if(!text){msg.textContent="Вставлення порожнє, нічого не збережено.";return;}
+  qf.saving=true;msg.textContent="Зберігаю…";
+  const id="p-"+uid(),now=Date.now();
+  store.set("poems",id,{title:x.title,author:x.author,themes:x.themes,url:x.url,text,createdAt:now,updatedAt:now});
+  renderQuick();
+  const ok=await store.done("poems",id);
+  qf.saving=false;
+  if(ok){
+    qf.last={id,key:x.key};
+    $("qf-last-head").textContent="Збережено: "+x.author+", «"+x.title+"»";
+    $("qf-last-text").textContent=text;$("qf-last").hidden=false;
+    msg.textContent="";qfNext();
+  }else{
+    store.drop("poems",id);
+    $("qf-paste").value=text;$("qf-save").hidden=false;
+    msg.textContent="Не вдалося зберегти. Текст лишився в полі, спробуйте ще раз.";
+  }
+  renderQuick();
+}
+document.addEventListener("paste",e=>{
+  if(!qf.open||view!=="authors"||air.open)return;
+  const t=e.target instanceof Element?e.target:document.body;
+  if(t.id!=="qf-paste"&&t.closest("input,textarea,select,[contenteditable=true]"))return;
+  e.preventDefault();
+  qfAdd(e.clipboardData?.getData("text/plain")||"");
+});
+$("qf-toggle").addEventListener("click",()=>{qf.open=!qf.open;qf.only=null;$("qf-msg").textContent="";if(qf.open)qfNext();renderQuick();renderAuthors();$("qf-toggle").blur();});
+$("qf-skip").addEventListener("click",()=>{if(!qf.key)return;qf.skipped.add(qf.key);$("qf-msg").textContent="";qfNext();renderQuick();});
+$("qf-again").addEventListener("click",()=>{qf.skipped.clear();qfNext();renderQuick();});
+$("qf-paste").addEventListener("input",e=>$("qf-save").hidden=!e.target.value.trim());
+$("qf-save").addEventListener("click",()=>qfAdd($("qf-paste").value));
+$("qf-undo").addEventListener("click",async()=>{
+  const l=qf.last;if(!l||qf.saving)return;
+  store.del("poems",l.id);
+  if(!await store.done("poems",l.id)){$("qf-msg").textContent="Не вдалося скасувати.";return;}
+  qf.last=null;$("qf-last").hidden=true;qf.skipped.delete(l.key);qf.key=l.key;
+  $("qf-msg").textContent="Скасовано.";renderQuick();
+});
+
+/* ---------- програма «Перший ефір» ---------- */
+const PROGRAM=[
+  ["світлий початок",{id:"c-stoiala"},"Починаємо зі світлого: вірш про весну і про те, що вона нагадує."],
+  ["ніжність",{author:"Сергій Жадан",title:"Торкатись так, як торкаються книг..."},"Далі про ніжність і про те, як обережно можна торкатися одне одного."],
+  ["закоханість",{author:"Павло Вишебаба",title:"картини"},"Тепер про закоханість, коли думки весь час повертаються до однієї людини."],
+  ["усмішка, легкість",{id:"c-sam-smilyvyi"},"Трохи всміхнімося: іронічний вірш про те, якою буває сміливість."],
+  ["таємниче місто",{id:"c-yura"},"Переносимося в нічне місто, де звичне стає загадковим."],
+  ["самотність",{author:"Дмитро Лазуткін",title:"Грудень"},"Тепер тихіше: про самотність, яку взимку чути особливо."],
+  ["дім",{author:"Юлія Мусаковська",title:"Дім починається там, де закінчується війна..."},"Поговорімо про дім і про те, з чого він знову починається."],
+  ["тиша, перепочинок",{id:"c-an-lis"},"Зробімо вдих: кілька тихих рядків про ліс."],
+  ["втрата, найважча точка",{author:"Максим Кривцов",title:"Він переїхав в Бучу"},"Зараз буде найважчий вірш вечора, про втрату. Читаймо без поспіху."],
+  ["любов попри війну",{author:"Катерина Калитко",title:"Любити серед війни – це..."},"Повертаємося до любові, тієї, що тримається поруч із війною."],
+  ["сила",{id:"c-vechirnia"},"А тепер про силу: вірш, у якому ніжність і твердість стоять поруч."],
+  ["надія, фінал",{author:"Ліна Костенко",title:"Крила"},"Завершуємо надією і образом крил."]
+].map(([role,ref,lead],i)=>({n:i+1,role,lead,...ref}));
+const progKey=x=>x.author+"|"+x.title;
+function progPoem(x){
+  if(x.id)return poemById(x.id);
+  const k=norm(progKey(x));
+  return allPoems().find(p=>norm(p.author+"|"+p.title)===k);
+}
+const programOf=id=>PROGRAM.find(x=>progPoem(x)?.id===id);
+const progReady=()=>PROGRAM.map(progPoem).filter(Boolean).map(p=>p.id);
+const progMissing=()=>PROGRAM.filter(x=>!progPoem(x));
+function renderProgram(){
+  const ready=progReady(),queued=new Set(queueIds()),left=ready.filter(id=>!queued.has(id));
+  $("prog-sum").textContent="Готових "+ready.length+" з "+PROGRAM.length+". Читання лише готових віршів: "+duration(ready.reduce((s,id)=>s+seconds(poemById(id).text),0))+".";
+  $("prog-add").disabled=!left.length;
+  $("prog-add").textContent=left.length||!ready.length?"Додати до списку ефіру":"Готові вірші вже в списку";
+  $("prog-fill").hidden=!progMissing().length;
+  if(!left.length)$("prog-ask").hidden=true;
+  $("prog-place").hidden=!ready.some(id=>queued.has(id));
+  const box=$("program"),focus=box.contains(document.activeElement)?document.activeElement.dataset.n:null;
+  box.replaceChildren(...PROGRAM.map(x=>{
+    const p=progPoem(x),a=x.id?null:AUTHORS.find(v=>v.name===x.author),src=a?.poems.find(v=>v.title===x.title);
+    const info=el("div",{className:"grow"},
+      el("div",{className:"mute",textContent:x.n+". "+x.role+" · "+(p?"готовий":"треба текст")}),
+      el("b",{textContent:p?p.title:x.title}),
+      el("div",{textContent:p?(p.author||"Без автора"):x.author}),
+      el("div",{className:"mute",textContent:"Підводка: "+x.lead}));
+    const li=el("li",null,info);
+    if(!p&&src){
+      const add=el("button",{type:"button",textContent:"Додати текст",onclick:()=>openForm({title:src.title,author:x.author,themes:src.themes,url:src.url})});
+      add.dataset.n=x.n;
+      li.append(el("div",{className:"row"},el("a",{href:src.url,target:"_blank",rel:"noopener",textContent:"Читати: "+src.where}),add));
+    }
+    return li;
+  }));
+  if(focus)box.querySelector('[data-n="'+focus+'"]')?.focus({preventScroll:true});
+}
+function progApply(how){
+  const ready=progReady();
+  $("prog-ask").hidden=true;
+  const before=[...store.view("air")];
+  if(how==="replace"){
+    before.forEach(([id])=>store.del("air",id));
+    ready.forEach((id,i)=>store.set("air",id,{order:i+1}));
+    toast("Список ефіру замінено програмою","Повернути",()=>{[...store.view("air")].forEach(([id])=>store.del("air",id));before.forEach(([id,v])=>store.set("air",id,v));});
+  }else{
+    ready.forEach((id,i)=>{
+      const q=queueIds();
+      if(q.includes(id))return;
+      const at=x=>store.get("air",x).order;
+      const last=q.length?at(q[q.length-1]):0;
+      let order=last+1;
+      if(how==="place"){
+        /* після найближчого попереднього вірша програми, інакше перед найближчим наступним; ручний порядок не змінюється */
+        const prev=ready.slice(0,i).reverse().find(x=>q.includes(x)),next=ready.slice(i+1).find(x=>q.includes(x));
+        if(prev){const k=q.indexOf(prev);if(k<q.length-1)order=(at(prev)+at(q[k+1]))/2;}
+        else if(next){const k=q.indexOf(next);order=k?(at(next)+at(q[k-1]))/2:at(next)-1;}
+      }
+      store.set("air",id,{order});
+    });
+    toast("Програму додано до списку ефіру");
+  }
+  renderQueue();
+}
+$("prog-add").addEventListener("click",()=>{if(queueIds().length)$("prog-ask").hidden=false;else progApply("append");});
+$("prog-append").addEventListener("click",()=>progApply("append"));
+$("prog-place").addEventListener("click",()=>progApply("place"));
+$("prog-replace").addEventListener("click",()=>progApply("replace"));
+$("prog-cancel").addEventListener("click",()=>$("prog-ask").hidden=true);
+$("prog-fill").addEventListener("click",()=>{
+  qf.only=progMissing().map(progKey);qf.skipped.clear();qf.open=true;$("qf-msg").textContent="";
+  show("authors");qfNext();renderQuick();
+});
+
+/* ---------- копія ---------- */
+function backupText(){
+  flushAll();
+  const out={app:"poetry-live",version:1,exportedAt:new Date().toISOString()};
+  COLS.forEach(c=>out[c]=Object.fromEntries(store.view(c)));
+  return JSON.stringify(out,null,1);
+}
+async function copyBackup(){
+  const text=backupText(),out=$("b-out");
+  out.value=text;out.hidden=false;
+  try{await navigator.clipboard.writeText(text);$("b-msg").textContent="Скопійовано. Вставте в нотатки чи документ і збережіть.";}
+  catch(e){out.focus();out.select();$("b-msg").textContent="Не вдалося скопіювати автоматично. Текст нижче вже виділений, скопіюйте вручну.";}
+}
+const str=(v,max)=>typeof v==="string"&&v.length<=max;
+const valid={
+  poems:v=>str(v.text,100000)&&v.text.trim()&&str(v.title,500)&&str(v.author,500)&&str(v.url,3000)&&Array.isArray(v.themes)&&v.themes.every(t=>THEMES.includes(t)),
+  state:v=>typeof v.fav==="boolean"&&str(v.note,20000)&&Array.isArray(v.reads)&&v.reads.every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)),
+  air:v=>Number.isFinite(v.order),
+  notes:v=>str(v.text,100000),
+  settings:v=>["speed","size","width","lh"].every(k=>Number.isFinite(v[k]))&&["dark","light"].includes(v.bg)
+};
+let incoming=null;
+const same=(a,b)=>{const s=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));return s(a)===s(b);};
+function checkBackup(){
+  incoming=null;$("b-actions").hidden=true;$("b-confirm").hidden=true;
+  let d;
+  try{d=JSON.parse($("b-in").value);}catch(e){$("b-info").textContent="Це не схоже на копію: текст пошкоджений або неповний.";return;}
+  if(!d||d.app!=="poetry-live"||d.version!==1){$("b-info").textContent="Це не копія цієї читалки.";return;}
+  const items=[];let bad=0;
+  COLS.forEach(c=>Object.entries(d[c]&&typeof d[c]==="object"?d[c]:{}).forEach(([id,v])=>{
+    if(!/^[A-Za-z0-9_-]{1,80}$/.test(id)||!v||typeof v!=="object"||!valid[c](v)){bad++;return;}
+    const old=store.get(c,id);
+    items.push({c,id,v,kind:!old?"new":same(old,v)?"same":"diff"});
+  }));
+  incoming=items;
+  const n=k=>items.filter(i=>i.kind===k).length;
+  $("b-info").textContent="Нових записів: "+n("new")+". Відрізняються від наявних: "+n("diff")+". Уже є: "+n("same")+"."+(bad?" Пропущу пошкоджених: "+bad+".":"");
+  $("b-actions").hidden=!(n("new")||n("diff"));
+  $("b-add").disabled=!n("new");$("b-over").hidden=!n("diff");
+}
+function restore(overwrite){
+  const list=(incoming||[]).filter(i=>{const old=store.get(i.c,i.id);return!old||(overwrite&&!same(old,i.v));});
+  list.forEach(i=>store.set(i.c,i.id,i.v));
+  incoming=null;$("b-actions").hidden=true;$("b-confirm").hidden=true;$("b-in").value="";$("b-file").value="";
+  $("b-info").textContent="Відновлено записів: "+list.length+".";
+}
+
+/* ---------- режим ефіру ---------- */
+const DEF={speed:6,size:40,width:30,lh:1.55,bg:"dark"};
+const LIMITS={speed:[1,30,1],size:[20,96,4],width:[16,60,2],lh:[1.1,2.4,.15]};
+const px=()=>innerWidth<600?Math.round(cfg.size*.65):cfg.size;
+let cfg={...DEF},cfgDirty=false,cfgTimer=null;
+const air={open:false,id:null,playing:false,pos:0,last:0,raf:0,wake:null,timer:0,since:0,running:false,started:false,opener:null};
+function applyCfg(){
+  const a=$("air"),doc=$("a-doc");
+  a.dataset.bg=cfg.bg;
+  doc.style.fontSize=px()+"px";doc.style.maxWidth=cfg.width+"em";doc.style.lineHeight=cfg.lh;
+  $("o-speed").textContent=cfg.speed;$("o-size").textContent=cfg.size;$("o-width").textContent=cfg.width;$("o-lh").textContent=cfg.lh.toFixed(2);
+  $("a-bg").textContent=cfg.bg==="dark"?"Світлий фон":"Темний фон";
+}
+function saveCfg(){cfgDirty=true;clearTimeout(cfgTimer);cfgTimer=setTimeout(()=>{store.set("settings","air",cfg);cfgDirty=false;},500);}
+function change(key,dir){
+  const[min,max,step]=LIMITS[key];
+  cfg[key]=Math.round(Math.min(max,Math.max(min,cfg[key]+dir*step))*100)/100;
+  const s=$("a-scroll"),ratio=s.scrollTop/Math.max(1,s.scrollHeight-s.clientHeight);
+  applyCfg();
+  if(key!=="speed"){s.scrollTop=ratio*(s.scrollHeight-s.clientHeight);air.pos=s.scrollTop;}
+  else toastAir("Швидкість "+cfg.speed);
+  saveCfg();
+}
+let msgTimer=null;
+function toastAir(t){const m=$("a-msg");m.textContent=t;m.hidden=false;clearTimeout(msgTimer);msgTimer=setTimeout(()=>m.hidden=true,2500);}
+function pads(){
+  const s=$("a-scroll"),line=$("a-doc"),h=s.clientHeight;
+  const title=$("a-title"),lh=px()*cfg.lh;
+  line.style.paddingTop=Math.max(8,h*.28-title.offsetHeight-px()*.7-lh/2)+"px";
+  line.style.paddingBottom=h*.72+"px";
+}
+function loadAirPoem(){
+  const p=poemById(air.id);
+  if(!p){closeAir();return;}
+  setPlaying(false);
+  $("a-title").textContent=p.title+(p.author?" · "+p.author:"");
+  $("a-text").textContent=p.text;
+  const n=$("a-note-text");n.dataset.id=air.id;n.value=meta(air.id).note;
+  const pr=programOf(air.id);$("a-lead").hidden=!pr;$("a-lead").textContent=pr?"Підводка: "+pr.lead:"";
+  applyCfg();pads();$("a-scroll").scrollTop=0;air.pos=0;
+  syncAir();
+}
+function syncAir(){
+  const ids=queueIds(),i=ids.indexOf(air.id);
+  $("a-pos").textContent=i<0?"":(i+1)+" з "+ids.length;
+  $("a-prev").disabled=i<=0;$("a-next").disabled=i<0||i>=ids.length-1;
+}
+function step(dir){
+  const ids=queueIds(),j=ids.indexOf(air.id)+dir;
+  if(j<0||j>=ids.length){toastAir(dir>0?"Це останній вірш":"Це перший вірш");return;}
+  flushNote();air.id=ids[j];loadAirPoem();
+}
+function setPlaying(on){
+  air.playing=on;$("a-play").textContent=on?"Стоп":"Старт";
+  cancelAnimationFrame(air.raf);
+  if(on){air.last=0;air.pos=$("a-scroll").scrollTop;air.raf=requestAnimationFrame(tick);}
+}
+function tick(now){
+  if(!air.playing)return;
+  const s=$("a-scroll");
+  if(air.last){
+    if(Math.abs(s.scrollTop-air.pos)>3)air.pos=s.scrollTop;
+    air.pos+=cfg.speed*4*Math.min(.1,(now-air.last)/1000);
+    const end=$("a-text").offsetTop+$("a-text").offsetHeight-s.clientHeight*.28;
+    const max=Math.max(0,Math.min(s.scrollHeight-s.clientHeight,end));
+    s.scrollTop=Math.min(air.pos,max);
+    if(air.pos>=max){setPlaying(false);return;}
+  }
+  air.last=now;air.raf=requestAnimationFrame(tick);
+}
+const elapsed=()=>air.timer+(air.running?Date.now()-air.since:0);
+function paintTime(){
+  const s=Math.floor(elapsed()/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=String(s%60).padStart(2,"0");
+  $("a-time").textContent=h?h+":"+String(m).padStart(2,"0")+":"+ss:m+":"+ss;
+  $("a-timer").setAttribute("aria-label",(air.running?"Пауза таймера, ":"Запустити таймер, ")+$("a-time").textContent);
+  $("a-time").style.opacity=air.running?1:.5;
+}
+setInterval(()=>{if(air.open)paintTime();},500);
+async function wake(){
+  try{if("wakeLock"in navigator&&!air.wake){air.wake=await navigator.wakeLock.request("screen");air.wake.addEventListener("release",()=>air.wake=null);if(!air.open)air.wake.release();}}
+  catch(e){air.wake=null;}
+}
+function openAir(id){
+  flushNote();document.activeElement?.blur?.();
+  enqueue(id);
+  air.opener=view;air.open=true;air.id=id;
+  $("air").hidden=false;document.body.classList.add("on-air");
+  document.querySelector("header").inert=document.querySelector("main").inert=true;
+  if(!air.started){air.started=true;air.running=true;air.since=Date.now();}
+  loadAirPoem();paintTime();wake();
+  document.fonts?.ready.then(()=>{if(air.open&&$("a-scroll").scrollTop===0)pads();});
+  $("a-scroll").focus({preventScroll:true});
+}
+function closeAir(){
+  setPlaying(false);flushNote();air.open=false;
+  $("air").hidden=true;document.body.classList.remove("on-air");
+  document.querySelector("header").inert=document.querySelector("main").inert=false;
+  try{air.wake?.release();}catch(e){}
+  air.wake=null;
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  render();
+}
+function toggleNote(){
+  const n=$("a-note");n.hidden=!n.hidden;$("a-notebtn").setAttribute("aria-pressed",!n.hidden);
+  if(n.hidden)$("a-scroll").focus({preventScroll:true});
+  pads();
+}
+function fullscreen(){
+  if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return;}
+  const no=()=>toastAir("Повний екран тут недоступний. Режим ефіру працює й так.");
+  if(!$("air").requestFullscreen){no();return;}
+  $("air").requestFullscreen().catch(no);
+}
+document.addEventListener("fullscreenchange",()=>{$("a-full").textContent=document.fullscreenElement?"Згорнути":"На весь екран";if(air.open)setTimeout(pads,100);});
+addEventListener("resize",()=>{if(air.open){applyCfg();pads();}});
+addEventListener("keydown",e=>{
+  if(!air.open||e.ctrlKey||e.metaKey||e.altKey)return;
+  const t=e.target;
+  if(t.matches?.("input,textarea,select,[contenteditable=true]")){
+    if(e.key==="Escape"){t.blur();$("a-scroll").focus({preventScroll:true});e.preventDefault();}
+    return;
+  }
+  const s=$("a-scroll"),line=px()*cfg.lh*2;
+  if(e.code==="Space"){if(!e.repeat)setPlaying(!air.playing);}
+  else if(e.key==="ArrowLeft")step(-1);
+  else if(e.key==="ArrowRight")step(1);
+  else if(e.key==="ArrowUp"){s.scrollTop-=line;air.pos=s.scrollTop;}
+  else if(e.key==="ArrowDown"){s.scrollTop+=line;air.pos=s.scrollTop;}
+  else if(e.key==="+"||e.key==="="||e.code==="NumpadAdd")change("size",1);
+  else if(e.key==="-"||e.key==="_"||e.code==="NumpadSubtract")change("size",-1);
+  else if(e.code==="KeyN")toggleNote();
+  else if(e.key==="Escape")closeAir();
+  else return;
+  e.preventDefault();
+});
+addEventListener("keyup",e=>{if(air.open&&e.code==="Space"&&!e.target.matches?.("input,textarea"))e.preventDefault();});
+
+/* ---------- загальне ---------- */
+function show(v){
+  flushAll();view=v;
+  ["library","add","queue","notes","authors","backup"].forEach(x=>$("v-"+x).hidden=x!==v);
+  document.querySelectorAll("#nav button").forEach(b=>b.dataset.view===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  render();scrollTo(0,0);
+}
+function flushAll(){flushNote();[...noteTimers.keys()].forEach(flushGeneral);}
+function paintThemes(){
+  $("themes").replaceChildren(...THEMES.map(t=>el("button",{type:"button",textContent:t,"aria-pressed":String(theme===t),onclick:()=>{theme=theme===t?"":t;paintThemes();renderList();}})));
+}
+function render(){
+  renderQueue();
+  if(view==="library"){renderList();renderDetail();}
+  if(view==="notes")renderNotes();
+  if(view==="authors"){renderAuthors();renderQuick();}
+}
+store.onChange(()=>{
+  const saved=store.get("settings","air");
+  if(saved&&!cfgDirty&&valid.settings(saved)){cfg={...DEF,...saved};applyCfg();}
+  render();
+  if(air.open){
+    if(!poemById(air.id)){closeAir();return;}
+    const n=$("a-note-text");
+    if(document.activeElement!==n&&!noteTimer)n.value=meta(air.id).note;
+    syncAir();
+  }
+});
+
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.view==="library")$("v-library").classList.remove("open");show(b.dataset.view);});
+$("retry").addEventListener("click",()=>store.retry());
+$("q").addEventListener("input",renderList);
+$("scope").addEventListener("change",renderList);
+$("author").addEventListener("change",renderList);
+$("back").addEventListener("click",()=>{flushNote();$("v-library").classList.remove("open");renderList();});
+$("d-air").addEventListener("click",()=>openAir(selected));
+$("d-queue").addEventListener("click",()=>enqueue(selected));
+$("d-fav").addEventListener("click",()=>setMeta(selected,{fav:!meta(selected).fav}));
+$("d-read").addEventListener("click",()=>setMeta(selected,{reads:[...meta(selected).reads,today()]}));
+$("d-unread").addEventListener("click",()=>setMeta(selected,{reads:meta(selected).reads.slice(0,-1)}));
+$("d-note").addEventListener("input",e=>scheduleNote(e.target.dataset.id,e.target.value));
+$("d-note").addEventListener("blur",flushNote);
+$("a-note-text").addEventListener("input",e=>scheduleNote(e.target.dataset.id,e.target.value));
+$("a-note-text").addEventListener("blur",flushNote);
+$("d-edit").addEventListener("click",()=>{const p=poemById(selected);if(p)openForm(p,p.id);});
+$("d-del").addEventListener("click",()=>{$("d-confirm").hidden=false;$("d-own").hidden=true;});
+$("d-del-no").addEventListener("click",()=>{$("d-confirm").hidden=true;renderDetail();});
+$("d-del-yes").addEventListener("click",()=>{
+  const id=selected;flushNote();const old=store.get("poems",id);
+  $("d-confirm").hidden=true;$("v-library").classList.remove("open");selected=null;
+  if(editing===id)fillForm({});
+  store.del("poems",id);
+  toast("Вірш видалено","Повернути",()=>{store.set("poems",id,old);select(id,false);});
+});
+$("m-one").addEventListener("click",()=>mode(false));
+$("m-many").addEventListener("click",()=>mode(true));
+$("f-save").addEventListener("click",savePoem);
+$("f-cancel").addEventListener("click",()=>{const was=editing;fillForm({});if(was){show("library");select(was,true);}});
+$("f-rep-yes").addEventListener("click",()=>{fillForm(...pendingFill);$("f-text").focus();});
+$("f-rep-no").addEventListener("click",()=>$("f-replace").hidden=true);
+$("bulk").addEventListener("input",()=>{parsed=[];$("bulk-save").disabled=true;$("bulk-preview").replaceChildren();$("bulk-msg").textContent="";});
+$("bulk-check").addEventListener("click",previewBulk);
+$("bulk-save").addEventListener("click",saveBulk);
+$("queue-start").addEventListener("click",()=>{const id=queueIds()[0];if(id)openAir(id);});
+$("note-new").addEventListener("click",()=>{const id="n-"+uid();store.set("notes",id,{text:"",createdAt:Date.now(),updatedAt:Date.now()});$("notes").querySelector('[data-note="'+id+'"] textarea')?.focus();});
+$("b-copy").addEventListener("click",copyBackup);
+$("b-save").hidden=!!window.claude;
+$("b-save").addEventListener("click",()=>{
+  const u=URL.createObjectURL(new Blob([backupText()],{type:"application/json"}));
+  const a=el("a",{href:u,download:"virshi-"+today()+".json"});document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),10000);
+});
+$("b-file").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(f.size>5e6){$("b-info").textContent="Файл завеликий для копії.";return;}
+  try{$("b-in").value=await f.text();checkBackup();}catch(err){$("b-info").textContent="Не вдалося прочитати файл.";}
+});
+$("b-in").addEventListener("input",()=>{incoming=null;$("b-actions").hidden=true;$("b-confirm").hidden=true;});
+$("b-check").addEventListener("click",checkBackup);
+$("b-add").addEventListener("click",()=>restore(false));
+$("b-over").addEventListener("click",()=>{$("b-confirm-text").textContent="Замінити "+incoming.filter(i=>i.kind==="diff").length+" наявних записів даними з копії?";$("b-confirm").hidden=false;});
+$("b-over-yes").addEventListener("click",()=>restore(true));
+$("b-over-no").addEventListener("click",()=>$("b-confirm").hidden=true);
+$("a-exit").addEventListener("click",closeAir);
+$("a-play").addEventListener("click",()=>setPlaying(!air.playing));
+$("a-prev").addEventListener("click",()=>step(-1));
+$("a-next").addEventListener("click",()=>step(1));
+$("a-notebtn").addEventListener("click",toggleNote);
+$("a-setbtn").addEventListener("click",()=>{const s=$("a-set");s.hidden=!s.hidden;$("a-setbtn").setAttribute("aria-pressed",!s.hidden);pads();});
+$("a-set").addEventListener("click",e=>{const b=e.target.closest("[data-set]");if(b)change(b.dataset.set,Number(b.dataset.d));});
+$("a-bg").addEventListener("click",()=>{cfg.bg=cfg.bg==="dark"?"light":"dark";applyCfg();saveCfg();});
+$("a-full").addEventListener("click",fullscreen);
+$("a-timer").addEventListener("click",()=>{if(air.running){air.timer=elapsed();air.running=false;}else{air.since=Date.now();air.running=true;}paintTime();});
+$("a-treset").addEventListener("click",()=>{air.timer=0;air.since=Date.now();paintTime();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flushAll();else if(air.open)wake();});
+addEventListener("pagehide",flushAll);
+addEventListener("beforeunload",e=>{flushAll();if(store.pending()||formDirty()){e.preventDefault();e.returnValue="";}});
+
+paintThemes();paintFormThemes();formClean=formValues();applyCfg();show("library");
+store.init();
+</script>
+</body>
+</html>
