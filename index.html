@@ -2535,6 +2535,9 @@ const store=(()=>{
     let key=get("key",null),state="out",running=false,again=false,timer=0,last=0;
     const foreign=!!(key&&fromLink&&key!==fromLink);
     if(!key&&fromLink){key=fromLink;put("key",key);}
+    /* просимо браузер не очищати пам’ять блокнота самому: у ній ключ і ще не синхронізовані записи */
+    const keep=async()=>{try{if(navigator.storage?.persist&&!await navigator.storage.persisted())await navigator.storage.persist();}catch(e){}};
+    if(key)keep();
     if(key)state="idle";
     const set=x=>{if(state!==x){state=x;emit();}};
     const waiting=()=>Object.keys(get("outbox",{})).length;
@@ -2617,7 +2620,7 @@ const store=(()=>{
       reload(){key=get("key",null);state=key?"idle":"out";status();paint();sync();},
       /* підключення за вставленим посиланням: ключ лишається тільки в цьому браузері */
       async join(k){
-        key=k;put("key",k);put("merged",null);put("cursor",null);state="idle";paint();
+        key=k;put("key",k);put("merged",null);put("cursor",null);state="idle";paint();keep();
         await sync();
         if(state==="expired"){key=null;put("key",null);state="out";status();paint();return"expired";}
         return state;

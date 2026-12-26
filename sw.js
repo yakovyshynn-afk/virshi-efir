@@ -1,6 +1,6 @@
 /* сторінка й шрифти відкриваються навіть без інтернету */
 /* з кожним випуском піднімати номер: так відкритий додаток дізнається про нову версію */
-const C="virshi-v3";
+const C="virshi-v4";
 const FILES=["./","manifest.webmanifest","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png"];
 const FONTS="https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat:wght@500;700&family=Pangolin&family=Cormorant+Garamond:wght@500;700&family=Golos+Text:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&display=swap";
 async function warm(){
