@@ -6,7 +6,15 @@
 <title></title>
 <script>/* назву й підзаголовок міняти тут */
 const APP={name:"Дотик чорнила",sub:"Вірші й нотатки Іри"};document.title=APP.name;</script>
-<meta name="theme-color" content="#2b2950">
+<meta name="theme-color" content="#e6dccb">
+<link rel="manifest" href="manifest.webmanifest">
+<script>/* iPhone та iPad: без маніфесту іконка на екрані зберігає поточну адресу разом із ключем */
+if((/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)&&/#k=/.test(location.hash))document.querySelector('link[rel="manifest"]').remove();</script>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Дотик чорнила">
 <meta name="claude:search" content="Особистий блокнот віршів і суфлер для прямих ефірів. Власні вірші, книга, ідеї, цитати, пости, нотатки, бібліотека, режим читання. Personal poetry notebook in Ukrainian.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%272%27 width=%2724%27 height=%2728%27 rx=%274%27 fill=%27%232b2950%27/%3E%3Cpath d=%27M10 12h13M10 18h13%27 stroke=%27%23cdb47e%27 stroke-width=%272%27/%3E%3C/svg%3E">
@@ -24,13 +32,15 @@ const APP={name:"Дотик чорнила",sub:"Вірші й нотатки І
   --warn-bg:#f6e6bd; --warn-ink:#4d3600;
   --ui:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
   --serif:"Literata",Georgia,"Times New Roman",serif;
-  --hand:"Caveat",cursive;
+  --hand:"Caveat","Segoe Print",Georgia,serif;
   --read:var(--hand); --read-size:26px; --lh:34px;
   --ease:cubic-bezier(.22,1,.36,1);
   color-scheme:light;
 }
 body.printed{--read:var(--serif);--read-size:19px}
 *{box-sizing:border-box}
+/* на Windows смуги прокручування завжди видно: робимо їх тонкими й у тон паперу */
+*{scrollbar-width:thin;scrollbar-color:#c9bca6 transparent}
 [hidden]{display:none!important}
 html,body{margin:0;padding:0}
 body{background:var(--desk) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--text);font:16px/1.5 var(--ui);overflow-x:clip;min-height:100vh}
@@ -150,13 +160,13 @@ pre.sample{white-space:pre-wrap;background:var(--paper-2);border-radius:6px;padd
   background-position:0 -5px;min-height:calc(var(--lh)*3)}
 .rich b,.rich i,.rich u,.rich mark,.rich span{line-height:0}
 .rich b{font-weight:700}
-.rich i{font-family:"Bad Script",cursive;font-style:normal;font-size:1.12em}
+.rich i{font-family:"Bad Script","Segoe Script",cursive;font-style:normal;font-size:1.12em}
 body:not(.printed) .view-text i{color:var(--violet)}
 .rich mark{background:linear-gradient(transparent 12%,#ecdca6 12% 90%,transparent 90%);color:inherit}
 .rich i span[class*="f-"]{font-style:italic}
 .f-pen{font-family:"Bad Script",cursive!important}
 .f-note{font-family:"Caveat",cursive!important}
-.f-call{font-family:"Pangolin",cursive!important}
+.f-call{font-family:"Pangolin","Segoe Print",cursive!important}
 .f-serif{font-family:"Literata",serif!important}
 .f-elegant{font-family:"Cormorant Garamond",serif!important}
 .f-sans{font-family:"Golos Text",sans-serif!important}
@@ -190,7 +200,7 @@ body:not(.printed) .view-text i{color:var(--violet)}
   #q-open{display:none}
   #nav{top:14px}
 }
-.flip{position:fixed;z-index:20;pointer-events:none;perspective:9000px;clip-path:inset(-34px -4px -34px -4px)}
+.flip{position:fixed;z-index:20;pointer-events:none;perspective:12000px;clip-path:inset(0 -4px 0 -4px round 14px)}
 .flip .half{position:absolute;top:0;bottom:0;overflow:hidden;background:var(--paper)}
 .flip .turning{position:absolute;top:0;bottom:0;transform-style:preserve-3d;will-change:transform}
 .flip .side{position:absolute;inset:0;overflow:hidden;background:var(--paper);backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -490,7 +500,7 @@ html.opened #cover{display:none}
   #w-editor .page-edit{flex:1;min-height:0;overflow-y:auto}
 }
 .flip .half,.flip .side{background:var(--rules) 0 -5px,var(--paper)}
-@media (max-width:600px){.flip #d-air{visibility:hidden}}
+@media (max-width:600px){.flip #d-air,.flip #d-stk{visibility:hidden}}
 /* списки ефіру: рядки блокнота з рукописною назвою */
 .stks:empty{display:none}
 #queue>li,#program>li{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:6px 0}
@@ -511,6 +521,154 @@ html.opened #cover{display:none}
   .filters select{padding:8px 6px;font-size:14px}
   #themes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px;mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
   #themes button{flex:none}
+}
+
+/* ===== БЛОК: номери сторінок ===== */
+.pager{display:flex;align-items:center;gap:8px;margin:0 0 0 auto;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}
+.pager input{width:76px;min-height:44px;text-align:center;font-weight:700;border:2px solid var(--violet);border-radius:12px;padding:6px}
+.head .pager{margin-left:auto}
+.no{flex:none;width:26px;text-align:right;font:700 21px var(--hand);color:var(--mute);line-height:34px;align-self:flex-start;margin-top:6px}
+#list .no{align-self:center;margin:0}
+.rec-no{font:700 22px var(--hand);color:var(--mute);white-space:nowrap}
+/* уся картка відкриває запис */
+.cards .entry .open{position:static}
+.entry .open::after{content:"";position:absolute;inset:0}
+.entry .hov,.entry .moves{position:relative;z-index:1}
+.entry .stk{pointer-events:none}
+.entry{transition:transform .2s var(--ease)}
+.entry:active{transform:scale(.985)}
+#list .open:active{transform:scale(.985)}
+.fresh .entry,.fresh #list li,.fresh #queue li{animation:rise .35s var(--ease) both}
+.fresh .entry:nth-child(2),.fresh #list li:nth-child(2){animation-delay:40ms}
+.fresh .entry:nth-child(3),.fresh #list li:nth-child(3){animation-delay:80ms}
+.fresh .entry:nth-child(n+4),.fresh #list li:nth-child(n+4){animation-delay:120ms}
+#d-title,#d-text{cursor:text}
+
+/* ===== БЛОК: власна книга ===== */
+#bk-name{all:unset;cursor:pointer;min-height:44px;display:inline-block;overflow-wrap:anywhere}
+#bk-name:focus-visible{outline:2px solid var(--violet)}
+#bk-empty{text-align:center;padding:48px 0;display:flex;flex-direction:column;gap:16px;align-items:center}
+#bk-empty p{font:700 28px var(--hand);color:var(--ink)}
+#bk-new{margin-top:14px}
+.moves{display:flex;flex:none}
+.moves button{min-height:44px;min-width:40px;padding:0}
+/* заголовки з полем номера тримаються сітки 68px */
+#v-book .head,#v-mine .head,#v-notes .head,#v-library .head{row-gap:0;column-gap:24px;align-items:center}
+@media (max-width:600px){
+  #v-notes .head,#v-library .head{column-gap:14px}
+  main{z-index:auto}
+  #v-poem{padding-bottom:110px}
+}
+.head .pager{margin-top:12px;margin-bottom:12px}
+#v-book .head{min-height:68px;margin:0}
+#v-book .head h2{line-height:68px}
+#v-book .seg{margin:9px 0}
+#v-book .cards{margin:0}
+#bk-new{margin-top:12px}
+/* список ефіру: заголовок і номер сторінки в одному рядку, номер рядка на лінії назви */
+#v-queue .head{flex-wrap:nowrap;margin:0;gap:10px}
+#v-queue .head .pager{margin:0 0 0 auto}
+#queue>li .q-num{align-self:flex-start;line-height:29px}
+#program>li .q-num{line-height:29px}
+.q-acts button{display:inline-flex;align-items:center;justify-content:center;min-width:44px}
+.moves button{min-width:44px}
+a[href]#qf-link,.author a,#program a{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:600px){
+  #v-queue h2{font-size:27px}
+  #v-queue .head .pager input{width:58px}
+  #v-queue .pager{gap:5px;font-size:13px}
+  #v-queue>.stack{gap:8px}
+}
+/* «Щ» має хвостик униз, тому слово «Ще» треба трохи опустити, щоб воно стояло по центру */
+#w-more,#d-more,#more{padding-top:9px;padding-bottom:7px}
+@media (min-width:601px){#v-book .head{column-gap:30px}}
+@media (max-width:600px){
+  /* наліпки поруч із плашкою ефіру внизу: видно завжди й не забирають рядок */
+  #v-poem #d-stk{position:fixed;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));min-height:52px;z-index:26;background:var(--paper);box-shadow:0 8px 18px -10px rgba(40,28,20,.6)}
+  #d-air{right:128px!important}
+  body.tray-on #d-air,body.tray-on #v-poem #d-stk{visibility:hidden}
+}
+@media (max-width:600px){
+  body[data-view=book] main{padding-top:10px}
+  #v-book .head{min-height:0;row-gap:6px;margin-bottom:4px}
+  #v-book .head h2{flex:1 1 130px;min-width:130px;line-height:1.2;font-size:26px;height:auto}
+  #v-book .seg{margin:0}
+  #v-book .pager{flex-basis:100%;justify-content:flex-end;margin:0}
+  #bk-stage{margin-top:6px}
+  #v-book .entry .moves{flex-direction:column}
+  #v-write>.row.between{flex-wrap:nowrap;gap:6px}
+  #v-write>.row.between .row{flex-wrap:nowrap;gap:6px}
+  #v-write>.row.between button{padding:6px 11px;font-size:14px}
+  .rec-no{font-size:18px}
+  #v-write>.row.between #w-more{padding-top:10px;padding-bottom:4px}
+}
+.bk-probe{position:absolute!important;left:-9999px;top:0;visibility:hidden;width:344px;--lh:30px}
+.bk-row{display:flex;justify-content:center}
+.leafbox{position:relative;flex:none}
+.leafbox .leaf{position:absolute;left:0;top:0;transform-origin:0 0;padding:28px 22px 38px}
+.leaf.hard{padding-top:13%}
+.bk-cover-title{all:unset;cursor:pointer;font:700 34px/1.15 var(--hand);text-align:center;min-height:44px;overflow-wrap:anywhere;padding:0 8px}
+.bk-cover-title:focus-visible{outline:2px solid var(--gold)}
+.flow .bk-text{orphans:1;widows:1}
+.bk-mark{position:absolute!important;translate:-50% -50%;pointer-events:none}
+#v-book .head{flex-wrap:wrap}
+
+/* ===== БЛОК: наліпки на аркуші ===== */
+.sheet{position:relative}
+.marks{position:absolute;inset:0;pointer-events:none;z-index:3}
+.mk{position:absolute;translate:-50% -50%;pointer-events:auto;touch-action:none;cursor:grab;min-width:44px;min-height:44px;padding:0;border:0;border-radius:14px;background:none}
+.mk:hover{border:0}
+.mk:active{transform:none;cursor:grabbing}
+.mk .stk{width:100%;height:100%;rotate:0deg;display:block;pointer-events:none}
+.mk.on{outline:2px dashed var(--violet);outline-offset:4px}
+.armed{cursor:copy}
+.armed *{cursor:copy!important}
+#tray{position:fixed;left:50%;translate:-50% 0;bottom:calc(10px + env(safe-area-inset-bottom));width:min(720px,calc(100vw - 16px));z-index:40;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:8px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 36px -12px rgba(40,28,20,.55);animation:rise .25s var(--ease)}
+#tray-edit{grid-column:1/-1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#tray-list{display:flex;gap:4px;overflow-x:auto;padding:4px 0}
+#tray-list button{flex:none;width:58px;height:58px;padding:4px;border-radius:14px}
+#tray-list .stk{width:46px;height:46px;rotate:0deg}
+#tray-list button[aria-pressed=true]{background:var(--lav);border-color:var(--violet)}
+#tray-done{align-self:center}
+body.tray-on main{padding-bottom:110px}
+body.tray-on #toasts{bottom:150px}
+@media (min-width:1100px){body.tray-on main{padding-bottom:0}body.tray-on main>section,body.tray-on main>article{padding-bottom:110px}}
+
+/* поза режимом наліпок вони лежать ПІД словами: текст читається повністю на будь-якому екрані */
+.marks{z-index:0}
+#d-title,#d-text,#w-title,.sheet .page-edit{position:relative;z-index:1}
+.sheet .page-edit{background-color:transparent}
+.sticking .marks{z-index:3}
+.marks .mk .stk,.bk-mark{transition:opacity .25s}
+.sheet:not(.sticking) .mk.under .stk,.bk-mark.under{opacity:.42}
+.leaf .clip{z-index:1}
+.leaf .bk-mark{z-index:0}
+#d-sheet{margin-top:22px}
+#tray button{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.quick .line-input{height:44px;margin:-5px 0}
+
+/* ===== БЛОК: редактор запису й додаток ===== */
+@media (min-width:1100px){
+  #w-editor,#w-editor .editor{flex:1 0 auto}
+  #w-sheet{flex:1 0 auto}
+  #w-editor .page-edit{flex:1 0 auto;overflow:visible}
+  .w-bar{position:sticky;bottom:-18px;background:var(--paper);padding:8px 0;z-index:4}
+}
+#w-sheet{display:flex;flex-direction:column}
+#join{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));background:var(--paper);overflow:auto}
+#join form{width:min(460px,100%);text-align:center}
+#inst ol{margin:0;padding-left:22px;line-height:1.7}
+#top{padding-top:calc(10px + env(safe-area-inset-top));padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+#cover{padding-top:env(safe-area-inset-top)}
+#install-top span{white-space:nowrap}
+@media (max-width:980px){#nav{top:env(safe-area-inset-top)}}
+@media (max-width:1240px){#install-top span{display:none}}
+@media (max-width:600px){
+  #top{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-top:calc(6px + env(safe-area-inset-top))}
+  #top #install-top{padding:8px}
+  .brand h1{font-size:22px}
+  .head{flex-wrap:wrap}
+  #v-book h2{font-size:28px}
 }
 
 /* де є кнопки й поля, сітку дає лише сам текст: дві сітки не накладаються */
@@ -547,6 +705,7 @@ body[data-view=poem] main,body[data-view=write] main,body[data-view=add] main,bo
 <header id="top">
   <div class="brand"><h1 data-name></h1><p data-sub></p><div id="status" role="status">Підключаю сховище…</div></div>
   <button type="button" id="find-open" aria-label="Пошук по блокноту" title="Пошук: клавіша / або Ctrl+K"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Пошук</span></button>
+  <button type="button" id="install-top" data-install aria-label="Встановити додаток" title="Встановити додаток" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Встановити додаток</span></button>
   <button type="button" class="live" id="air-open" title="Читати в ефірі">Ефір</button>
   <button type="button" id="lock-btn" class="quiet" data-lock><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Закрити блокнот</span></button>
 </header>
@@ -601,18 +760,28 @@ body[data-view=poem] main,body[data-view=write] main,body[data-view=add] main,bo
 <!-- ===== БЛОК: книга ===== -->
 <section id="v-book" hidden>
   <div class="head">
-    <h2>Книга</h2>
-    <div class="seg" id="bk-set" role="group" aria-label="Які вірші в книзі">
-      <button type="button" data-set="mine">Мої вірші</button><button type="button" data-set="fav">Улюблені</button><button type="button" data-set="all">Усі</button>
+    <h2><button type="button" id="bk-name" title="Змінити назву книги">Моя книга</button></h2>
+    <div class="seg" id="bk-mode" role="group" aria-label="Писати чи читати">
+      <button type="button" data-mode="write">Писати</button><button type="button" data-mode="read">Читати</button>
     </div>
   </div>
-  <div id="bk-stage"></div>
-  <div class="bk-nav">
-    <button type="button" id="bk-prev">Назад</button>
-    <button type="button" id="bk-toc">Зміст</button>
-    <button type="button" id="bk-next">Далі</button>
-    <button type="button" class="live" id="bk-air" aria-label="Читати в ефірі" hidden>В ефір</button>
-    <button type="button" id="bk-open" aria-label="Відкрити вірш" hidden>Відкрити</button>
+  <div id="bk-empty" hidden>
+    <p>Тут почнеться ваша книга.</p>
+    <button type="button" class="primary" id="bk-first">Написати перший розділ</button>
+  </div>
+  <div id="bk-writing" hidden>
+    <div class="cards" id="bk-list"></div>
+    <button type="button" class="primary" id="bk-new">Новий розділ</button>
+  </div>
+  <div id="bk-reading" hidden>
+    <div id="bk-stage"></div>
+    <div class="bk-nav">
+      <button type="button" id="bk-prev">Назад</button>
+      <button type="button" id="bk-toc">Зміст</button>
+      <button type="button" id="bk-next">Далі</button>
+      <button type="button" class="live" id="bk-air" aria-label="Читати розділ в ефірі" hidden>В ефір</button>
+      <button type="button" id="bk-edit" aria-label="Редагувати розділ" hidden>Писати тут</button>
+    </div>
   </div>
 </section>
 
@@ -627,9 +796,11 @@ body[data-view=poem] main,body[data-view=write] main,body[data-view=add] main,bo
 <section id="v-write" class="narrow stack" hidden>
   <div class="row between">
     <button type="button" id="w-back">Назад</button>
-    <button type="button" id="w-more" aria-expanded="false" aria-controls="w-extra">Ще</button>
+    <span class="rec-no" id="w-no"></span>
+    <div class="row"><button type="button" id="w-stk" aria-pressed="false">Наліпки</button><button type="button" id="w-more" aria-expanded="false" aria-controls="w-extra">Ще</button></div>
   </div>
-  <div class="row" id="w-extra" hidden><button type="button" id="w-pin" aria-pressed="false">Закріпити</button><button type="button" id="w-stk">Наліпки</button><button type="button" class="quiet danger" id="w-del">Видалити</button></div>
+  <div class="row" id="w-extra" hidden><button type="button" id="w-pin" aria-pressed="false">Закріпити</button><button type="button" class="quiet danger" id="w-del">Видалити</button></div>
+  <div class="sheet stack" id="w-sheet">
   <div class="stks" id="w-stks"></div>
   <input id="w-title" class="line-input" autocomplete="off" aria-label="Назва" placeholder="Назва (необов’язково)">
   <input id="w-who" autocomplete="off" aria-label="Хто сказав" placeholder="Хто сказав (необов’язково)">
@@ -638,8 +809,10 @@ body[data-view=poem] main,body[data-view=write] main,body[data-view=add] main,bo
     <span class="mute" id="w-count"></span>
   </div>
   <div id="w-editor"></div>
+  </div>
   <p class="mute" id="w-msg" role="status"></p>
   <div class="w-bar">
+    <button type="button" class="live" id="w-air" hidden>В ефір</button>
     <button type="button" id="w-copy" aria-label="Скопіювати текст">Копіювати</button>
     <button type="button" id="w-poem">Зробити віршем</button>
     <select id="w-kind" aria-label="Перенести в розділ" title="Розділ"><option value="idea">Ідеї</option><option value="quote">Цитати</option><option value="post">Пости</option><option value="note">Нотатки</option></select>
@@ -666,15 +839,18 @@ body[data-view=poem] main,body[data-view=write] main,body[data-view=add] main,bo
 <article id="v-poem" class="narrow" hidden>
   <div class="row between">
     <button type="button" id="back">Назад</button>
+    <button type="button" id="d-stk" aria-pressed="false">Наліпки</button>
     <div class="seg" id="d-font" role="group" aria-label="Вигляд тексту"><button type="button" data-f="hand">Рукописний</button><button type="button" data-f="print">Друкований</button></div>
   </div>
   <button type="button" class="live plate" id="d-air">Читати в ефірі</button>
-  <div class="stks" id="d-stks" style="margin-top:14px"></div>
+  <div class="sheet" id="d-sheet">
+  <div class="stks" id="d-stks"></div>
   <h2 class="poem-title" id="d-title"></h2>
   <p id="d-author"></p>
   <p class="mute" id="d-meta"></p>
   <div class="tags" id="d-tags"></div>
   <div class="sheet-text rich view-text" id="d-text"></div>
+  </div>
   <div class="row between" style="margin-top:14px"><button type="button" id="d-prev">Попередній</button><button type="button" id="d-next">Наступний</button></div>
   <p class="mute" id="d-source"></p>
   <div class="row acts" style="margin-top:14px">
@@ -684,7 +860,6 @@ body[data-view=poem] main,body[data-view=write] main,body[data-view=add] main,bo
     <button type="button" id="d-more" aria-expanded="false" aria-controls="d-extra">Ще</button>
   </div>
   <div class="row" id="d-extra" hidden style="margin-top:8px">
-    <button type="button" id="d-stk">Наліпки</button>
     <button type="button" id="d-read">Читала сьогодні</button>
     <button type="button" id="d-unread">Зняти позначку</button>
     <button type="button" id="d-move"></button>
@@ -742,7 +917,7 @@ body[data-view=poem] main,body[data-view=write] main,body[data-view=add] main,bo
 <section id="v-queue" class="narrow stack" hidden>
   <div class="stack">
   <h2>Список на ефір</h2>
-  <div class="row"><div class="stks" id="e-stks"></div><button type="button" class="quiet" id="e-stk">Наліпка ефіру</button></div>
+  <div class="row"><div class="stks" id="e-stks"></div><button type="button" id="e-stk">Наліпка ефіру</button></div>
   <p class="mute" id="queue-sum"></p>
   <div class="row"><button type="button" class="live" id="queue-start">Почати ефір</button></div>
   <ol class="items" id="queue"></ol>
@@ -788,14 +963,20 @@ body[data-view=poem] main,body[data-view=write] main,body[data-view=add] main,bo
 <section id="v-backup" class="narrow stack" hidden>
   <div id="sync" class="stack" hidden>
     <h2>Синхронізація</h2>
-    <p id="sync-off">Щоб вірші, нотатки й список ефіру були спільними, відкрийте тут своє особисте посилання.</p>
+    <form id="sync-off" class="stack" data-join>
+      <label class="field">Вставте особисте посилання<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div class="row"><button type="submit" class="primary">Підключити</button></div>
+      <p class="mute" role="alert"></p>
+    </form>
     <div id="sync-on" class="stack" hidden>
       <p>Відкрийте особисте посилання на іншому пристрої, і записи там будуть ті самі. Хто має це посилання, той бачить і змінює ваші записи.</p>
       <div class="row"><button type="button" class="primary" id="s-copy">Скопіювати посилання</button><button type="button" id="s-now">Синхронізувати зараз</button><button type="button" id="s-out">Від’єднати пристрій</button></div>
       <p class="mute">Після від’єднання записи лишаться на цьому пристрої.</p>
+      <div class="row"><button type="button" id="s-invite">Поділитися додатком</button><span class="mute">Хто має це посилання, бачить і змінює всі записи.</span></div>
     </div>
     <p id="s-msg" class="mute" role="status"></p>
   </div>
+  <div class="row"><button type="button" class="primary" data-install hidden>Встановити додаток</button></div>
   <h2>Резервна копія</h2>
   <p>У копії ваші вірші, нотатки, позначки, список на ефір і налаштування.</p>
   <div class="row"><button type="button" class="primary" id="b-copy">Скопіювати копію</button><button type="button" id="b-save" hidden>Зберегти файлом</button></div>
@@ -858,6 +1039,49 @@ body[data-view=poem] main,body[data-view=write] main,body[data-view=add] main,bo
   <div class="stk-grid" id="stk-grid"></div>
   <div class="row between"><button type="button" id="stk-auto">Підібрати за текстом</button><button type="button" class="primary" id="stk-done">Готово</button></div>
 </dialog>
+<!-- ===== БЛОК: наліпки, назва книги, додаток ===== -->
+<div id="tray" role="group" aria-label="Наліпки" hidden>
+  <div id="tray-edit" hidden>
+    <button type="button" data-mk="smaller" aria-label="Зменшити"><svg class="ic" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    <button type="button" data-mk="bigger" aria-label="Збільшити"><svg class="ic" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+    <button type="button" data-mk="left" aria-label="Повернути ліворуч"><svg class="ic" viewBox="0 0 24 24"><path d="M5 5v5h5M5.5 10a7 7 0 1 1 1 7"/></svg></button>
+    <button type="button" data-mk="right" aria-label="Повернути праворуч"><svg class="ic" viewBox="0 0 24 24"><path d="M19 5v5h-5M18.5 10a7 7 0 1 0-1 7"/></svg></button>
+    <button type="button" data-mk="remove" class="danger">Зняти</button>
+  </div>
+  <div id="tray-list"></div>
+  <button type="button" class="primary" id="tray-done">Готово</button>
+</div>
+<dialog id="bkname" aria-label="Назва книги">
+  <form id="bkname-form" class="stack">
+    <label class="field">Назва книги<input id="bkname-input" maxlength="120" autocomplete="off" placeholder="Моя книга"></label>
+    <div class="row between"><button type="button" id="bkname-close">Скасувати</button><button type="submit" class="primary">Зберегти</button></div>
+  </form>
+</dialog>
+<dialog id="inst" aria-label="Встановити додаток">
+  <div class="stack">
+    <h3>Додаток на екрані</h3>
+    <div id="inst-link" class="stack">
+      <p id="inst-why"></p>
+      <button type="button" class="primary" id="inst-copy">Скопіювати посилання</button>
+      <p class="mute" id="inst-msg" role="status"></p>
+    </div>
+    <button type="button" class="primary" id="inst-go" hidden>Встановити</button>
+    <ol id="inst-steps"></ol>
+    <p class="mute" id="inst-note"></p>
+    <div class="row"><button type="button" id="inst-close">Закрити</button></div>
+  </div>
+</dialog>
+<div id="join" role="dialog" aria-modal="true" aria-label="Вставте особисте посилання" hidden>
+  <form class="stack" data-join>
+    <div class="stks" id="join-deco" style="justify-content:center" aria-hidden="true"></div>
+    <h2>Вставте особисте посилання</h2>
+    <p>З ним тут з’являться ваші записи.</p>
+    <input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Особисте посилання або ключ" placeholder="Посилання або ключ">
+    <button type="submit" class="primary">Підключити</button>
+    <p class="mute" role="alert"></p>
+    <button type="button" class="quiet" id="join-later">Пізніше</button>
+  </form>
+</div>
 <div id="toasts" aria-live="polite"></div>
 
 <script>
@@ -2307,7 +2531,7 @@ const store=(()=>{
     const SYNC=COLS.filter(c=>c!=="settings");
     const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(P+k))??d;}catch(e){return d;}};
     const put=(k,v)=>v===null?localStorage.removeItem(P+k):localStorage.setItem(P+k,JSON.stringify(v));
-    const fromLink=(location.hash.match(/^#k=([\w-]{40,})$/)||[])[1]||null;
+    const fromLink=(location.hash.match(/^#k=([\w-]{40,})(?![\w-])/)||[])[1]||null;
     let key=get("key",null),state="out",running=false,again=false,timer=0,last=0;
     const foreign=!!(key&&fromLink&&key!==fromLink);
     if(!key&&fromLink){key=fromLink;put("key",key);}
@@ -2391,6 +2615,14 @@ const store=(()=>{
         if(key)later(700);
       },
       reload(){key=get("key",null);state=key?"idle":"out";status();paint();sync();},
+      /* підключення за вставленим посиланням: ключ лишається тільки в цьому браузері */
+      async join(k){
+        key=k;put("key",k);put("merged",null);put("cursor",null);state="idle";paint();
+        await sync();
+        if(state==="expired"){key=null;put("key",null);state="out";status();paint();return"expired";}
+        return state;
+      },
+      connected:()=>!!key,
       leave(){key=null;put("key",null);history.replaceState(null,"",location.pathname);set("out");paint();},
       label(){
         const n=waiting();
@@ -2893,7 +3125,8 @@ const KINDS={
   idea:{head:"Ідеї",add:"Нова ідея",empty:"Ідей ще немає. Запишіть першу, поки не забулась."},
   quote:{head:"Цитати",add:"Нова цитата",empty:"Тут збирайте слова, які хочеться пам’ятати."},
   post:{head:"Пости",add:"Новий пост",empty:"Чернеток ще немає."},
-  note:{head:"Нотатки",add:"Нова нотатка",empty:"Нотаток ще немає."}
+  note:{head:"Нотатки",add:"Нова нотатка",empty:"Нотаток ще немає."},
+  chapter:{head:"Книга",add:"Новий розділ",empty:""}
 };
 const kindOf=n=>Object.hasOwn(KINDS,n.kind)?n.kind:"note";
 let view="mine",kind="note",selected=null,theme="",back="mine",visible=[];
@@ -2902,16 +3135,27 @@ function spread(v){
   if(!wide())return v==="mine"?["quick","mine"]:[v];
   if(v==="mine")return["mine","quick"];
   if(v==="library"||v==="notes")return[v,"blank"];
-  if(v==="write")return["notes","write"];
+  if(v==="book"&&bkMode==="write"&&chapters().length)return["book","blank"];
+  if(v==="write")return[kind==="chapter"?"book":"notes","write"];
   if((v==="poem"||v==="add")&&(back==="mine"||back==="library"))return[back,v];
   return[v];
 }
-const tabOf=()=>view==="notes"||view==="write"?kind:view==="poem"||view==="add"?back:view;
+const tabOf=()=>view==="notes"||view==="write"?kind==="chapter"?"book":kind:view==="poem"||view==="add"?back:view;
+/* номер запису: порядок за часом створення, 1 найстаріший */
+const byAge=(a,b)=>(a.createdAt||0)-(b.createdAt||0)||String(a.id).localeCompare(String(b.id));
+function numbered(section){
+  if(section==="mine")return allPoems().filter(p=>p.own&&!p.classic).sort(byAge).map(p=>p.id);
+  if(section==="library")return CLASSICS.map(p=>p.id).concat(library().filter(p=>!p.classic).sort(byAge).map(p=>p.id));
+  if(section==="queue")return queueIds();
+  return notesAll().filter(n=>kindOf(n)===section).sort(byAge).map(n=>n.id);
+}
 const ORDER=["mine","book","idea","quote","post","note","library","queue","authors","backup"];
+/* «наступний» веде на більший номер */
 function neighbours(){
-  if(back==="mine")return allPoems().filter(p=>p.own&&!p.classic);
-  if(back==="library")return filtered();
-  return allPoems();
+  const section=back==="mine"||back==="queue"?back:"library";
+  const order=numbered(section),shownNow=back==="library"?new Set(filtered().map(p=>p.id)):null;
+  const all=new Map(allPoems().map(p=>[p.id,p]));
+  return order.filter(id=>!shownNow||shownNow.has(id)).map(id=>all.get(id)).filter(Boolean);
 }
 /* позиція в блокноті: від неї залежить, у який бік перегортати */
 function place(){
@@ -3006,15 +3250,18 @@ function layout(){
   if(inside){quickBox.hidden=false;if(quickBox.parentNode!==$("v-mine"))$("v-mine").querySelector(".head").after(quickBox);visible=["mine"];$("v-mine").className="full";}
   else if(quickBox.parentNode!==$("main"))$("main").append(quickBox);
 }
-let lastPlace=null;
+let lastPlace=null,freshTimer=null;
 function show(v,keepScroll){
   const focused=document.activeElement,typing=focused?.matches?.("input,textarea,[contenteditable=true]");
   const animate=lastPlace!==null&&document.documentElement.classList.contains("opened")&&!calm()&&!typing&&!air.open&&!keepScroll;
   const before=animate?capture():null;
-  flushAll();leaveNote(v);
+  flushAll();leaveNote(v);closeTray();
+  if(v==="chapter"){v="book";bkMode="write";}
   if(KINDS[v]){kind=v;v="notes";$("n-q").value="";}
+  const entering=v!==view;
   view=v;
   layout();
+  if(entering&&!calm()){$("main").classList.add("fresh");clearTimeout(freshTimer);freshTimer=setTimeout(()=>$("main").classList.remove("fresh"),600);}
   document.body.classList.toggle("on-poem",v==="poem");
   document.body.dataset.view=v;
   const tab=tabOf();
@@ -3079,12 +3326,12 @@ function addQuick(){
   quick.set("","");$("k-title").value="";$("k-msg").textContent="";
   toast("Вірш збережено","Відкрити",()=>openPoem(id));
 }
-function entry({key,title,line,meta:info,stickers,open,current,action,extra}){
+function entry({key,title,line,meta:info,stickers,open,current,action,extra,no}){
   const head=el("b",{textContent:shown(title)});head.style.color=titleInk(key);
   const body=el("span",{className:"meta",textContent:info});
   if(extra)body.prepend(extra," ");
   const main=keyed(el("button",{type:"button",className:"open",onclick:open},head,el("span",{className:"snip",textContent:line}),body),key);
-  const node=el("div",{className:"entry"},main);
+  const node=el("div",{className:"entry"},no!==undefined?el("span",{className:"no",textContent:no,title:"Сторінка "+no}):null,main);
   if(action)node.append(keyed(el("button",{type:"button",className:"hov",textContent:action[0],onclick:action[1]}),key+"-act"));
   const stk=knownStickers(stickers)[0];
   if(stk)node.append(sticker(stk));
@@ -3093,13 +3340,13 @@ function entry({key,title,line,meta:info,stickers,open,current,action,extra}){
 }
 const current=id=>view==="poem"&&selected===id;
 function renderMine(){
-  const list=allPoems().filter(p=>p.own&&!p.classic);
+  const list=allPoems().filter(p=>p.own&&!p.classic),nums=numbered("mine");
   const rows=list.map(p=>{
     const m=meta(p.id),bits=[duration(seconds(p.text))];
     if(p.author)bits.unshift(p.author);
     if(m.fav)bits.push("улюблене");
     if(m.reads.length)bits.push("читала "+human(m.reads[m.reads.length-1]));
-    return{key:p.id,title:p.title,line:snippet(p.title,p.text),meta:bits.join(", "),stickers:stickersOf(p),current:current(p.id)};
+    return{key:p.id,title:p.title,line:snippet(p.title,p.text),meta:bits.join(", "),stickers:thumbs(p),current:current(p.id),no:nums.indexOf(p.id)+1};
   });
   paint($("mine-cards"),JSON.stringify(rows),()=>rows.map(r=>entry({...r,open:()=>{back="mine";openPoem(r.key);},action:["В ефір",()=>openAir(r.key)]})));
   $("mine-empty").hidden=!!list.length;
@@ -3140,9 +3387,11 @@ function renderList(){
     if(m.reads.length)bits.push("читала "+human(m.reads[m.reads.length-1]));
     return{p,sub:bits.join(", ")};
   });
-  paint($("list"),JSON.stringify(rows.map(r=>[r.p.id,r.p.title,r.sub,current(r.p.id)])),()=>rows.map(({p,sub})=>{
+  const nums=new Map(numbered("library").map((id,i)=>[id,i+1]));
+  paint($("list"),JSON.stringify(rows.map(r=>[r.p.id,r.p.title,r.sub,current(r.p.id),nums.get(r.p.id)])),()=>rows.map(({p,sub})=>{
     const title=el("b",{textContent:shown(p.title)});title.style.color=titleInk(p.id);
     return el("li",{"aria-current":String(current(p.id))},
+      el("span",{className:"no",textContent:nums.get(p.id)}),
       keyed(el("button",{type:"button",className:"open",onclick:()=>{back="library";openPoem(p.id);}},title,el("span",{textContent:sub})),p.id),
       keyed(el("button",{type:"button",className:"quiet go",textContent:"В ефір","aria-label":"Читати в ефірі: "+p.title,onclick:()=>openAir(p.id)}),p.id+"-air"));
   }));
@@ -3170,10 +3419,12 @@ function renderPoem(){
     if(u)src.append("Джерело: ",el("a",{href:u,target:"_blank",rel:"noopener",textContent:p.source||new URL(u).hostname}));
     if(p.orig)src.append(". Орфографія видання збережена.");
   }
-  paintStickers($("d-stks"),knownStickers(stickersOf(p)).slice(0,3));
+  paintStickers($("d-stks"),rowStickers(p).slice(0,3));
   const list=neighbours(),at=list.findIndex(x=>x.id===p.id);
   $("d-prev").disabled=at<=0;$("d-next").disabled=at<0||at>=list.length-1;
-  $("d-meta").textContent=duration(seconds(p.text))+(p.classic?", вільна класика":"")+(m.reads.length?", читала в ефірі: "+m.reads.slice(-5).map(human).join(", "):"");
+  const section=back==="mine"||back==="queue"?back:p.own?"mine":"library",num=numbered(section).indexOf(p.id)+1;
+  poemSheet.draw();
+  $("d-meta").textContent=(num?"№ "+num+", ":"")+duration(seconds(p.text))+(p.classic?", вільна класика":"")+(m.reads.length?", читала в ефірі: "+m.reads.slice(-5).map(human).join(", "):"");
   $("d-fav").setAttribute("aria-pressed",m.fav);
   $("d-fav").textContent=m.fav?"В улюблених":"Улюблене";
   const read=m.reads.includes(today());
@@ -3351,12 +3602,13 @@ function renderNotes(){
   $("n-head").textContent=k.head;$("note-new").textContent=k.add;
   const list=notesAll().filter(n=>kindOf(n)===kind&&(!q||norm((n.title||"")+"\n"+(n.who||"")+"\n"+n.text).includes(q)))
     .sort((a,b)=>(!!b.pinned-!!a.pinned)||(b.createdAt||0)-(a.createdAt||0));
+  const nums=numbered(kind);
   const rows=list.map(n=>{
     const title=n.title||firstLine(n.text||""),bits=[];
     if(n.pinned)bits.push("закріплено");
     if(n.who)bits.push(n.who);
     if(n.createdAt)bits.push(new Date(n.createdAt).toLocaleDateString("uk-UA"));
-    return{key:n.id,title,line:snippet(title,n.text),meta:bits.join(", "),stickers:n.stickers,pinned:!!n.pinned,
+    return{key:n.id,title,line:snippet(title,n.text),meta:bits.join(", "),stickers:thumbs(n),pinned:!!n.pinned,no:nums.indexOf(n.id)+1,
       status:kind==="post"?STATUS[n.status]?n.status:"draft":"",current:view==="write"&&noteId===n.id};
   });
   paint($("n-cards"),JSON.stringify([kind,rows]),()=>rows.map(r=>entry({...r,open:()=>openNote(r.key),action:[r.pinned?"Відкріпити":"Закріпити",()=>pin(r.key)],
@@ -3377,8 +3629,10 @@ function openNote(id){
   noteId=id;
   const n=store.get("notes",id);
   kind=kindOf(n);
-  writer.set(n.text||"",n.html);$("w-title").value=n.title||"";$("w-who").value=n.who||"";
-  $("w-msg").textContent="";openNoteExtra(false);
+  /* завеликий текст, який не прийняло сховище, чекає тут і не губиться */
+  const over=local.get("over-"+id);
+  writer.set(over?over.text:n.text||"",over?over.html:n.html);$("w-title").value=over?over.title:n.title||"";$("w-who").value=n.who||"";
+  $("w-msg").textContent=over?BIG:"";openNoteExtra(false);
   show("write");
 }
 function openNoteExtra(on){$("w-extra").hidden=!on;$("w-more").setAttribute("aria-expanded",on);}
@@ -3395,7 +3649,7 @@ function newNote(){
 function leaveNote(next){
   if(!freshNote||next==="write")return;
   const n=store.get("notes",freshNote);
-  if(n&&!n.text&&!n.title&&!n.who)store.del("notes",freshNote);
+  if(n&&!n.text&&!n.title&&!n.who&&!marksOf(n).length&&!local.get("over-"+freshNote))store.del("notes",freshNote);
   freshNote=null;
 }
 function writeChanged(){clearTimeout(writeTimer);writeTimer=setTimeout(flushWrite,700);countPost(writer.get().text);}
@@ -3406,8 +3660,13 @@ function flushWrite(){
   const old=store.get("notes",noteId)||{createdAt:Date.now()};
   const rec=withBody(old,writer.get());
   for(const[k,v]of[["title",$("w-title").value.trim()],["who",$("w-who").value.trim()]])if(v)rec[k]=v;else delete rec[k];
-  if(same(old,rec))return;
-  if(tooBig(rec)){$("w-msg").textContent=BIG;return;}
+  if(same(old,rec)){local.set("over-"+noteId,null);return;}
+  if(tooBig(rec)){
+    $("w-msg").textContent=BIG;
+    local.set("over-"+noteId,{text:rec.text,html:rec.html||"",title:rec.title||""});
+    return;
+  }
+  local.set("over-"+noteId,null);
   rec.updatedAt=Date.now();
   store.set("notes",noteId,rec);
   $("w-msg").textContent="Збережено.";
@@ -3421,17 +3680,22 @@ function renderWrite(){
   if(!n){if(!writer.active()&&!writeTimer){noteId=null;show(kind);}return;}
   const k=kindOf(n);
   if(k!==kind){kind=k;document.querySelectorAll("#nav [data-view]").forEach(b=>b.dataset.view===k?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));}
-  if(!writeTimer){
+  if(!writeTimer&&!local.get("over-"+noteId)){
     if(!writer.active()){const now=writer.get(),want=body(richRuns(n.text||"",n.html));if(now.text!==want.text||now.html!==want.html)writer.set(n.text||"",n.html);}
     if(document.activeElement!==$("w-title"))$("w-title").value=n.title||"";
     if(document.activeElement!==$("w-who"))$("w-who").value=n.who||"";
   }
   $("w-who").hidden=k!=="quote";$("w-post").hidden=k!=="post";
   $("w-poem").hidden=k!=="idea"&&k!=="note";
+  const chapter=k==="chapter";
+  $("w-kind").hidden=$("w-pin").hidden=chapter;$("w-air").hidden=!chapter;
+  $("w-title").placeholder=chapter?"Назва розділу":"Назва (необов’язково)";
+  if(chapter){paginate(true);$("w-no").textContent=bkStart[noteId]?"стор. "+bkStart[noteId]:"";}else $("w-no").textContent="№ "+(numbered(k).indexOf(noteId)+1);
   $("w-kind").value=k;
   $("w-pin").setAttribute("aria-pressed",!!n.pinned);$("w-pin").textContent=n.pinned?"Закріплено":"Закріпити";
   document.querySelectorAll("#w-status button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===(n.status||"draft")));
   paintStickers($("w-stks"),n.stickers);
+  noteSheet.draw();
   countPost(writer.get().text);
 }
 function patchNote(patch){
@@ -3445,6 +3709,7 @@ function deleteNote(){
   const id=noteId,old=store.get("notes",id);
   noteId=null;freshNote=null;
   store.del("notes",id);show(kind);
+  local.set("over-"+id,null);
   if(old&&(old.text||old.title))toast("Видалено","Повернути",()=>store.set("notes",id,old));
 }
 function toPoem(){
@@ -3461,106 +3726,167 @@ function toPoem(){
   toast("Тепер це вірш","Повернути",()=>{store.del("poems",pid);store.set("notes",id,n);show(kindOf(n));});
 }
 
-/* ---------- книга ---------- */
-let bkSet=local.get("book")||"mine",bkPos=0,bkPages=[],bkViews=[],bkSig="",bkStart={};
+/* ---------- книга: розділи, які вона пише сама ----------
+   Розділ це запис у notes (kind:"chapter", order), назва книги лежить у state/book.
+   Сторінка має сталий розмір і лише масштабується під екран, тому її номер однаковий на телефоні й ноутбуці. */
+const PAGE={w:300,lh:30,lines:16,leafW:344,leafH:546};
+PAGE.h=PAGE.lines*PAGE.lh;
 const GAP=40;
-function bkPoems(){
-  const all=allPoems();
-  if(bkSet==="mine")return all.filter(p=>p.own&&!p.classic).reverse();
-  if(bkSet==="fav")return all.filter(p=>meta(p.id).fav);
-  return all;
-}
-function bkPoemNode(p){
-  const title=el("h3",{className:"bk-title",textContent:shown(p.title)});title.style.color=titleInk(p.id);
-  /* кожна строфа окремим блоком: цілою переходить на наступну сторінку, якщо на цю не вміщається */
-  const runs=richRuns(p.text,p.html),all=plain(runs),stanzas=[];
-  let from=0,gap=1;
-  for(const m of all.matchAll(/\n(?:[ \t]*\n)+/g)){
-    stanzas.push([from,m.index,gap]);from=m.index+m[0].length;gap=m[0].split("\n").length-2;
-  }
-  stanzas.push([from,all.length,gap]);
-  const text=el("div",{className:"bk-text rich"},...stanzas.map(([a,b,blank],i)=>{
-    const st=el("div",{className:"st"});st.innerHTML=toHtml(slice(runs,a,b));
-    if(i)st.style.marginTop=blank*30+"px";
-    return st;
-  }));
-  return[title,p.author?el("div",{className:"bk-by",textContent:p.author}):null,text].filter(Boolean);
-}
-function bkFlow(nodes,w,h){
+let bkMode=local.get("bkmode")==="read"?"read":"write",bkPos=0,bkPages=[{cover:true}],bkViews=[[0]],bkStart={},bkSig="",bkPageSig="",bkTwo=false,bkScale=1,fontGen=0;
+const chapters=()=>notesAll().filter(n=>n.kind==="chapter").sort((a,b)=>(a.order||0)-(b.order||0)||byAge(a,b));
+const chapterTitle=n=>n.title||firstLine(n.text||"");
+const bookTitle=()=>store.get("state","book")?.title||"Моя книга";
+function bkFlow(nodes){
   const flow=el("div",{className:"flow"},...nodes);
-  Object.assign(flow.style,{width:w+"px",height:h+"px",columnWidth:w+"px"});
+  Object.assign(flow.style,{width:PAGE.w+"px",height:PAGE.h+"px",columnWidth:PAGE.w+"px"});
   return flow;
 }
-function renderBook(force){
-  const stage=$("bk-stage");
-  document.querySelectorAll("#bk-set button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.set===bkSet));
-  const room=stage.clientWidth;if(!room)return;
-  const two=room>=720;
-  const width=Math.floor(two?Math.min(470,room/2-4):Math.min(520,room));
-  /* на телефоні аркуш і кнопки гортання мають разом уміститися на екрані */
-  const height=Math.round(two?Math.max(420,Math.min(720,innerHeight-300)):Math.max(340,Math.min(720,innerHeight-stage.getBoundingClientRect().top-scrollY-76)));
-  const side=width<380?18:30,w=width-side*2,h=Math.floor((height-70)/30)*30;
-  const poems=bkPoems();
-  const sig=JSON.stringify([bkSet,two,width,height,document.fonts?.status,poems.map(p=>[p.id,p.title,p.author,p.text,p.html])]);
-  if(sig===bkSig&&!force)return;
-  const keep=bkViews[bkPos]?.map(i=>bkPages[i]?.id).find(Boolean),keepPart=bkPages[bkViews[bkPos]?.find(i=>bkPages[i]?.id===keep)]?.part||0;
-  bkSig=sig;
-  const measure=el("div",{className:"leaf one"});
-  Object.assign(measure.style,{width:width+"px",visibility:"hidden",position:"absolute"});
-  stage.replaceChildren(measure);
-  const count=nodes=>{
-    const flow=bkFlow(nodes,w,h),clip=el("div",{className:"clip"},flow);
-    Object.assign(clip.style,{width:w+"px",height:h+"px"});
-    measure.replaceChildren(clip);
-    return Math.max(1,Math.ceil((flow.scrollWidth+GAP-2)/(w+GAP)));
+function bkClip(flow){
+  const clip=el("div",{className:"clip"},flow);
+  Object.assign(clip.style,{width:PAGE.w+"px",height:PAGE.h+"px"});
+  return clip;
+}
+function bkChapterNode(n){
+  const title=el("h3",{className:"bk-title",textContent:shown(chapterTitle(n))});title.style.color=titleInk(n.id);
+  const text=el("div",{className:"bk-text rich"});text.innerHTML=toHtml(richRuns(n.text||"",n.html));
+  return[title,text];
+}
+/* виміри розділів тримаємо в пам’яті: перераховується лише той, що змінився */
+const pageCache=new Map();
+const typing=()=>writer.active()||document.activeElement===$("w-title");
+/* розкладає книгу на сторінки; рахується в прихованому аркуші, тому доступне й без відкритої книги.
+   lazy: поки вона пише, лишаємо попередні номери, щоб набір не затинався */
+function paginate(lazy){
+  const list=chapters();
+  if(lazy&&bkPages.length>1&&typing())return list;
+  const sig=JSON.stringify([fontGen,document.fonts?.status,list.map(n=>[n.id,n.title,n.text,n.html])]);
+  if(sig===bkPageSig)return list;
+  bkPageSig=sig;
+  const probe=el("div",{className:"leaf one bk-probe","aria-hidden":"true"});
+  document.body.append(probe);
+  const measure=nodes=>{
+    const flow=bkFlow(nodes);probe.replaceChildren(bkClip(flow));
+    const text=flow.querySelector(".bk-text");
+    return{parts:Math.max(1,Math.ceil((flow.scrollWidth+GAP-2)/(PAGE.w+GAP))),head:text?text.offsetTop/PAGE.lh:0};
   };
-  const toc=()=>[el("div",{className:"toc"},el("h3",{className:"bk-title",textContent:"Зміст"}),...poems.map(p=>el("button",{type:"button","data-id":p.id},el("span",{textContent:shown(p.title)}),el("span",{className:"pg",textContent:String(bkStart[p.id]??"00")}))))];
+  const toc=()=>[el("div",{className:"toc"},el("h3",{className:"bk-title",textContent:"Зміст"}),...list.map(n=>el("button",{type:"button","data-id":n.id},el("span",{textContent:shown(chapterTitle(n))}),el("span",{className:"pg",textContent:String(bkStart[n.id]??"000")}))))];
   bkPages=[{cover:true}];bkStart={};
-  if(poems.length){
-    const n=count(toc());
-    for(let i=0;i<n;i++)bkPages.push({toc:true,part:i,build:toc});
-    poems.forEach(p=>{
-      const parts=count(bkPoemNode(p));
-      bkStart[p.id]=bkPages.length;
-      for(let i=0;i<parts;i++)bkPages.push({id:p.id,part:i,parts,build:()=>bkPoemNode(p)});
+  if(list.length){
+    const c=measure(toc()).parts;
+    for(let i=0;i<c;i++)bkPages.push({toc:true,part:i,build:toc});
+    list.forEach(n=>{
+      const key=JSON.stringify([fontGen,document.fonts?.status,n.title,n.text,n.html]);
+      let hit=pageCache.get(n.id);
+      if(hit?.key!==key){hit={key,m:measure(bkChapterNode(n))};pageCache.set(n.id,hit);}
+      const m=hit.m;
+      bkStart[n.id]=bkPages.length;
+      for(let i=0;i<m.parts;i++)bkPages.push({id:n.id,part:i,parts:m.parts,head:m.head,build:()=>bkChapterNode(n)});
     });
   }
+  probe.remove();
+  return list;
+}
+const viewOf=page=>Math.max(0,bkViews.findIndex(v=>v.includes(Math.max(0,Math.min(page,bkPages.length-1)))));
+function renderBook(force){
+  const name=$("bk-name");
+  if(name.textContent!==bookTitle())name.textContent=bookTitle();
+  const list=paginate(view==="write");
+  const mode=view==="write"?"write":bkMode,empty=!list.length;
+  document.querySelectorAll("#bk-mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+  $("bk-empty").hidden=!empty;
+  $("bk-writing").hidden=empty||mode!=="write";
+  $("bk-reading").hidden=empty||mode!=="read";
+  if(empty)return;
+  if(mode==="write")renderChapters(list);else layoutBook(force);
+}
+function renderChapters(list){
+  const rows=list.map(n=>({key:n.id,title:chapterTitle(n),line:snippet(chapterTitle(n),n.text),meta:"слів: "+((n.text||"").match(/[\p{L}\p{N}’'ʼ-]+/gu)||[]).length,no:bkStart[n.id]??"",
+    stickers:thumbs(n),current:view==="write"&&noteId===n.id}));
+  paint($("bk-list"),JSON.stringify(rows),()=>rows.map((r,i)=>{
+    const node=entry({...r,open:()=>openNote(r.key)});
+    const arrow=(dir,d,label)=>keyed(el("button",{type:"button",className:"quiet move","aria-label":label+": "+r.title,title:label,disabled:dir<0?!i:i===rows.length-1,onclick:()=>moveChapter(r.key,dir)},svgIcon(d)),r.key+(dir<0?"-up":"-down"));
+    node.append(el("span",{className:"moves"},arrow(-1,"M6 15l6-6 6 6","Вище"),arrow(1,"M6 9l6 6 6-6","Нижче")));
+    return node;
+  }));
+}
+function moveChapter(id,dir){
+  const list=chapters(),i=list.findIndex(n=>n.id===id),j=i+dir;
+  if(i<0||j<0||j>=list.length)return;
+  [list[i],list[j]]=[list[j],list[i]];
+  list.forEach((n,k)=>{if(n.order!==k+1){const r={...store.get("notes",n.id),order:k+1,updatedAt:Date.now()};store.set("notes",n.id,r);}});
+}
+function newChapter(){
+  const id="n-"+uid(),now=Date.now(),order=Math.max(0,...chapters().map(n=>n.order||0))+1;
+  store.set("notes",id,{kind:"chapter",order,text:"",createdAt:now,updatedAt:now});
+  openNote(id);freshNote=id;
+  $("w-title").focus();
+}
+function layoutBook(force){
+  const stage=$("bk-stage"),room=stage.clientWidth;if(!room)return;
+  bkTwo=room>=720;
+  const across=room/(PAGE.leafW*(bkTwo?2:1)+4);
+  const down=(innerHeight-(bkTwo?290:stage.getBoundingClientRect().top+scrollY+76))/PAGE.leafH;
+  bkScale=Math.round(Math.min(across,1.25,Math.max(down,.86))*1000)/1000;
+  const sig=JSON.stringify([bkPageSig,bkTwo,bkScale,bookTitle(),chapters().map(n=>n.marks)]);
+  if(sig===bkSig&&!force&&stage.firstElementChild)return;
+  const keep=bkViews[bkPos]?.find(i=>bkPages[i]?.id),id=bkPages[keep]?.id;
+  bkSig=sig;
   bkViews=[[0]];
-  for(let i=1;i<bkPages.length;i+=two?2:1)bkViews.push(two&&i+1<bkPages.length?[i,i+1]:[i]);
-  bkSize={two,width,height,w,h,side};
-  bkPos=keep?viewOf(bkStart[keep]!==undefined?bkStart[keep]+keepPart:1):Math.min(bkPos,bkViews.length-1);
+  for(let i=1;i<bkPages.length;i+=bkTwo?2:1)bkViews.push(bkTwo&&i+1<bkPages.length?[i,i+1]:[i]);
+  bkPos=bkWant!==null?viewOf(bkWant):id&&bkStart[id]!==undefined?viewOf(Math.min(keep,bkStart[id]+bkPages[bkStart[id]].parts-1)):Math.min(bkPos,bkViews.length-1);
+  bkWant=null;
   drawSpread();
 }
-let bkSize=null;
-const viewOf=page=>Math.max(0,bkViews.findIndex(v=>v.includes(Math.min(page,bkPages.length-1))));
+let bkWant=null;
 function drawSpread(dir){
-  const stage=$("bk-stage"),{two,width,height,w,h,side}=bkSize,view=bkViews[bkPos];
+  const stage=$("bk-stage"),view=bkViews[bkPos]||[0];
   const leaves=view.map((n,k)=>{
     const page=bkPages[n];
+    let leaf;
     if(page.cover){
-      const names={mine:"Мої вірші",fav:"Улюблені",all:"Усі вірші"};
-      const leaf=el("div",{className:"leaf hard"},el("b",{textContent:APP.name}),el("span",{textContent:names[bkSet]}),
-        el("p",{textContent:bkPages.length>1?"Гортайте далі":bkSet==="fav"?"Позначте вірш улюбленим, і він з’явиться тут.":"Тут ще порожньо. Додайте перший вірш."}));
-      Object.assign(leaf.style,{width:width+"px",height:height+"px"});
-      return leaf;
+      leaf=el("div",{className:"leaf hard"},el("button",{type:"button",className:"bk-cover-title",textContent:bookTitle(),title:"Змінити назву книги"}),el("p",{textContent:"Гортайте далі"}));
+    }else{
+      const flow=bkFlow(page.build());
+      flow.style.transform="translateX("+(-page.part*(PAGE.w+GAP))+"px)";
+      const clip=bkClip(flow);
+      leaf=el("div",{className:"leaf "+(bkTwo?k?"right":"left":"one")},clip,el("span",{className:"num",textContent:n}));
+      if(page.id){leaf.dataset.id=page.id;bkMarks(leaf,page);}
     }
-    const flow=bkFlow(page.build(),w,h);
-    flow.style.transform="translateX("+(-page.part*(w+GAP))+"px)";
-    const clip=el("div",{className:"clip"},flow);
-    Object.assign(clip.style,{width:w+"px",height:h+"px"});
-    const leaf=el("div",{className:"leaf "+(two?k?"right":"left":"one")},clip,el("span",{className:"num",textContent:n}));
-    Object.assign(leaf.style,{width:width+"px",height:height+"px",paddingLeft:side+"px",paddingRight:side+"px"});
-    return leaf;
+    Object.assign(leaf.style,{width:PAGE.leafW+"px",height:PAGE.leafH+"px",transform:"scale("+bkScale+")"});
+    const box=el("div",{className:"leafbox"},leaf);
+    Object.assign(box.style,{width:PAGE.leafW*bkScale+"px",height:PAGE.leafH*bkScale+"px"});
+    return box;
   });
-  const box=el("div",{className:"row",style:"gap:0;flex-wrap:nowrap"},...leaves);
+  const row=el("div",{className:"bk-row"},...leaves);
   const old=dir&&!calm()?[...(stage.firstElementChild?.children||[])].map(n=>({n,r:n.getBoundingClientRect()})):[];
-  stage.replaceChildren(box);
+  stage.replaceChildren(row);
+  row.querySelectorAll(".leaf[data-id]").forEach(leaf=>dim([...leaf.querySelectorAll(".bk-mark")],[...leaf.querySelectorAll(".bk-title,.bk-text")]));
   if(old.length)bookTurn(old,dir);
   $("bk-prev").disabled=bkPos<=0;$("bk-next").disabled=bkPos>=bkViews.length-1;
-  $("bk-toc").disabled=bkPages.length<2;
   const id=view.map(n=>bkPages[n].id).find(Boolean);
-  $("bk-air").hidden=$("bk-open").hidden=!id;
-  $("bk-air").dataset.id=$("bk-open").dataset.id=id||"";
+  $("bk-air").hidden=$("bk-edit").hidden=!id;
+  $("bk-air").dataset.id=$("bk-edit").dataset.id=id||"";
+}
+/* наліпки розділу на тій сторінці, куди припадає їхній рядок */
+function bkMarks(leaf,page){
+  const rec=store.get("notes",page.id);
+  marksOf(rec).forEach(m=>{
+    const line=page.head+m.y,part=Math.max(0,Math.min(page.parts-1,Math.floor(line/PAGE.lines)));
+    if(part!==page.part)return;
+    const s=sticker(m.s);
+    Object.assign(s.style,{left:(PAGE.leafW-PAGE.w)/2+m.x*PAGE.w+"px",top:28+Math.max(0,Math.min(PAGE.h,(line-part*PAGE.lines)*PAGE.lh))+"px",width:52*m.z+"px",height:52*m.z+"px",rotate:m.r+"deg"});
+    s.classList.add("bk-mark");
+    leaf.append(s);
+  });
+}
+function bkOpenPage(page){
+  bkMode="read";local.set("bkmode",bkMode);bkWant=page;bkSig="";
+  show("book",view==="book");
+  renderBook(true);
+}
+function renameBook(){
+  $("bkname-input").value=store.get("state","book")?.title||"";
+  $("bkname").showModal();$("bkname-input").focus();
 }
 /* аркуш книги: стара сторінка повертається навколо корінця, зворот чистий */
 function bookTurn(old,dir){
@@ -3589,7 +3915,7 @@ function bookTurn(old,dir){
 }
 function turn(dir){
   const next=bkPos+dir;
-  if(!bkSize||next<0||next>=bkViews.length)return;
+  if(next<0||next>=bkViews.length)return;
   bkPos=next;drawSpread(dir);
 }
 
@@ -3848,12 +4174,13 @@ async function copyBackup(){
 const str=(v,max)=>typeof v==="string"&&v.length<=max;
 const opt=(v,test)=>v===undefined||test(v);
 const stickerList=v=>Array.isArray(v)&&v.length<=20&&v.every(x=>str(x,40));
-const rich=v=>opt(v.html,h=>str(h,250000))&&opt(v.stickers,stickerList);
+const markList=v=>Array.isArray(v)&&v.length<=60&&v.every(m=>m&&str(m.s,40)&&["x","y","z","r"].every(k=>Number.isFinite(m[k])));
+const rich=v=>opt(v.html,h=>str(h,280000))&&opt(v.stickers,stickerList)&&opt(v.marks,markList);
 const valid={
   poems:v=>str(v.text,100000)&&v.text.trim()&&str(v.title,500)&&str(v.author,500)&&str(v.url,3000)&&Array.isArray(v.themes)&&v.themes.every(t=>THEMES.includes(t))&&opt(v.own,x=>typeof x==="boolean")&&rich(v),
-  state:v=>typeof v.fav==="boolean"&&str(v.note,20000)&&Array.isArray(v.reads)&&v.reads.every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d))&&opt(v.stickers,stickerList),
+  state:v=>typeof v.fav==="boolean"&&str(v.note,20000)&&Array.isArray(v.reads)&&v.reads.every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d))&&opt(v.stickers,stickerList)&&opt(v.marks,markList)&&opt(v.title,x=>str(x,200)),
   air:v=>Number.isFinite(v.order),
-  notes:v=>str(v.text,100000)&&opt(v.kind,x=>str(x,20))&&opt(v.title,x=>str(x,500))&&opt(v.who,x=>str(x,500))&&opt(v.status,x=>str(x,20))&&opt(v.pinned,x=>typeof x==="boolean")&&rich(v),
+  notes:v=>str(v.text,140000)&&opt(v.order,x=>Number.isFinite(x))&&opt(v.kind,x=>str(x,20))&&opt(v.title,x=>str(x,500))&&opt(v.who,x=>str(x,500))&&opt(v.status,x=>str(x,20))&&opt(v.pinned,x=>typeof x==="boolean")&&rich(v),
   settings:v=>["speed","size","width","lh"].every(k=>Number.isFinite(v[k]))&&["dark","light","book"].includes(v.bg)
 };
 let incoming=null;
@@ -3916,8 +4243,15 @@ function pads(){
   line.style.paddingTop=Math.max(8,h*.28-title.offsetHeight-px()*.7-lh/2)+"px";
   line.style.paddingBottom=h*.72+"px";
 }
+/* в ефір іде вірш або розділ книги: розділ читається з нотаток, копія у вірші не створюється */
+function airItem(id){
+  const poem=poemById(id);
+  if(poem)return poem;
+  const n=store.get("notes",id);
+  return n?.kind==="chapter"&&n.text?{id,title:chapterTitle(n),text:n.text,author:""}:null;
+}
 function loadAirPoem(){
-  const p=poemById(air.id);
+  const p=airItem(air.id);
   if(!p){closeAir();return;}
   setPlaying(false);
   $("a-title").textContent=shown(p.title)+(p.author?", "+p.author:"");
@@ -3969,7 +4303,8 @@ async function wake(){
 }
 function openAir(id){
   flushAll();document.activeElement?.blur?.();
-  enqueue(id);
+  if(!airItem(id)){toast("Спершу напишіть текст");return;}
+  if(poemById(id))enqueue(id);
   air.open=true;air.id=id;
   $("air").hidden=false;document.body.classList.add("on-air");
   $("app").inert=true;
@@ -4050,7 +4385,336 @@ $("s-copy").addEventListener("click",async()=>{
 });
 $("s-now").addEventListener("click",()=>{$("s-msg").textContent="Синхронізую…";store.cloud().sync();});
 $("s-out").addEventListener("click",()=>{store.cloud().leave();$("s-msg").textContent="Пристрій від’єднано.";});
-if(!window.claude&&"serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ---------- наліпки на аркуші ----------
+   marks:[{s,x,y,z,r}]: x частка ширини тексту, y у рядках від його початку, z масштаб, r кут.
+   Так наліпка стає біля того самого місця і на телефоні, і на ноутбуці. */
+const LINE=34;
+const marksOf=rec=>(Array.isArray(rec?.marks)?rec.marks:[]).filter(m=>m&&Object.hasOwn(STICKERS,m.s)&&["x","y","z","r"].every(k=>Number.isFinite(m[k])));
+const marksRec=p=>p.classic?meta(p.id):p;
+/* верхній рядок наліпок: вибрані нею лишаються, підібрані самі зникають, щойно на аркуші є свої */
+function rowStickers(p){
+  const own=p.classic?meta(p.id).stickers:p.stickers;
+  if(Array.isArray(own))return knownStickers(own);
+  return marksOf(marksRec(p)).length?[]:knownStickers(stickersOf(p));
+}
+function thumbs(rec){
+  const marks=marksOf(rec.classic?meta(rec.id):rec).map(m=>m.s);
+  if(marks.length)return marks;
+  return"classic"in rec?stickersOf(rec):rec.stickers;
+}
+let tray=null;
+/* наліпка, що опинилась під літерами, стає блідішою */
+function dim(nodes,texts){
+  if(!nodes.length)return;
+  const lines=texts.filter(Boolean).flatMap(t=>{
+    if(t.tagName==="INPUT"){const r=t.getBoundingClientRect();return t.value?[{left:r.left,right:r.left+Math.min(r.width,t.value.length*13),top:r.top,bottom:r.bottom}]:[];}
+    const range=document.createRange();range.selectNodeContents(t);return[...range.getClientRects()].filter(q=>q.width>2);
+  });
+  nodes.forEach(n=>{
+    const r=n.getBoundingClientRect(),x=r.width*.14,y=r.height*.14;
+    n.classList.toggle("under",lines.some(q=>q.left<r.right-x&&q.right>r.left+x&&q.top<r.bottom-y&&q.bottom>r.top+y));
+  });
+}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function makeSheet(host,text,row,api){
+  const layer=el("div",{className:"marks"});host.append(layer);
+  let selected=-1,drag=null;
+  const frame=()=>{const h=host.getBoundingClientRect(),t=text().getBoundingClientRect();return{left:t.left-h.left,top:t.top-h.top,width:t.width,host:h};};
+  const base=width=>width<420?54:66;
+  function draw(){
+    if(drag||!host.getClientRects().length)return;
+    const rec=api.get();if(!rec){layer.replaceChildren();return;}
+    const marks=marksOf(rec),f=frame();
+    const had=layer.contains(document.activeElement)?Number(document.activeElement.dataset.i):-1;
+    if(selected>=marks.length)selected=-1;
+    layer.replaceChildren(...marks.map((m,i)=>{
+      const b=el("button",{type:"button",className:"mk"+(i===selected?" on":""),"aria-label":"Наліпка "+STICKERS[m.s][0]+". Стрілки рухають, плюс і мінус міняють розмір, дужки повертають, Delete знімає","data-i":i},sticker(m.s));
+      const size=base(f.width)*m.z;
+      Object.assign(b.style,{left:f.left+m.x*f.width+"px",top:clamp(f.top+m.y*LINE,size/3,Math.max(size/3,host.offsetHeight-size/3))+"px",width:size+"px",height:size+"px",rotate:m.r+"deg"});
+      return b;
+    }));
+    if(had>=0)layer.children[had]?.focus({preventScroll:true});
+    dim([...layer.children],[text(),host.querySelector(".poem-title,#w-title")]);
+  }
+  const change=(fn)=>{const marks=marksOf(api.get()).map(m=>({...m}));fn(marks);api.save(marks);draw();};
+  const at=(x,y)=>{const f=frame();return{x:Math.round(clamp((x-f.host.left-f.left)/f.width,0,1)*1000)/1000,y:Math.round((y-f.host.top-f.top)/LINE*100)/100};};
+  function select(i){selected=i;layer.querySelectorAll(".mk").forEach((b,k)=>b.classList.toggle("on",k===i));paintTray();}
+  function add(id,x,y){
+    if(marksOf(api.get()).length>=40){toast("На аркуші вже досить наліпок");return;}
+    change(list=>list.push({s:id,...at(x,y),z:1,r:Math.round(Math.random()*16-8)}));
+    select(marksOf(api.get()).length-1);
+    const node=layer.lastElementChild;
+    if(node&&!calm())node.animate([{scale:1.45,opacity:0},{scale:.94,opacity:1,offset:.7},{scale:1,opacity:1}],{duration:320,easing:"cubic-bezier(.22,1,.36,1)"});
+    return node;
+  }
+  function act(what,i=selected){
+    if(i<0)return;
+    change(list=>{
+      const m=list[i];if(!m)return;
+      if(what==="bigger")m.z=Math.min(2.4,Math.round((m.z+.2)*10)/10);
+      if(what==="smaller")m.z=Math.max(.6,Math.round((m.z-.2)*10)/10);
+      if(what==="left")m.r=(m.r-15)%360;
+      if(what==="right")m.r=(m.r+15)%360;
+      if(what==="remove")list.splice(i,1);
+    });
+    if(what==="remove")select(-1);
+  }
+  layer.addEventListener("pointerdown",e=>{
+    const b=e.target.closest(".mk");if(!b)return;
+    e.preventDefault();e.stopPropagation();
+    b.setPointerCapture(e.pointerId);
+    drag={b,i:Number(b.dataset.i),x:e.clientX,y:e.clientY,left:b.offsetLeft,top:b.offsetTop,moved:false};
+    b.style.left=drag.left+"px";b.style.top=drag.top+"px";
+    b.focus({preventScroll:true});
+  });
+  layer.addEventListener("pointermove",e=>{
+    if(!drag)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
+    if(drag.moved){drag.b.style.left=drag.left+dx+"px";drag.b.style.top=drag.top+dy+"px";}
+  });
+  const drop=()=>{
+    if(!drag)return;
+    const{b,i,moved}=drag,r=b.getBoundingClientRect();drag=null;
+    if(moved)change(list=>Object.assign(list[i],at(r.left+r.width/2,r.top+r.height/2)));
+    openTray(sheet);select(i);
+  };
+  layer.addEventListener("pointerup",drop);
+  layer.addEventListener("pointercancel",()=>{drag=null;draw();});
+  layer.addEventListener("keydown",e=>{
+    const b=e.target.closest(".mk");if(!b)return;
+    const i=Number(b.dataset.i),move={ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,-.25],ArrowDown:[0,.25]}[e.key];
+    const what={"+":"bigger","=":"bigger","-":"smaller","[":"left","]":"right",Delete:"remove",Backspace:"remove"}[e.key];
+    if(!move&&!what&&e.key!=="Enter"&&e.key!==" ")return;
+    e.preventDefault();e.stopPropagation();
+    openTray(sheet);select(i);
+    if(move)change(list=>{list[i].x=clamp(Math.round((list[i].x+move[0])*1000)/1000,0,1);list[i].y=Math.round((list[i].y+move[1])*100)/100;});
+    else if(what)act(what,i);
+  });
+  /* поки вибрана наліпка «в руці», дотик клеїть її й не відкриває клавіатуру */
+  host.addEventListener("mousedown",e=>{if(tray?.sheet===sheet&&tray.armed&&!e.target.closest(".mk,.tools")){e.preventDefault();}},true);
+  host.addEventListener("click",e=>{
+    if(tray?.sheet!==sheet||e.target.closest(".mk,.tools"))return;
+    const lifted=e.target.closest(".stks .stk");
+    if(tray.armed){
+      e.preventDefault();e.stopPropagation();
+      add(tray.armed,e.clientX,e.clientY);tray.armed=null;paintTray();
+    }else if(lifted){
+      /* наліпку з верхнього рядка переносимо на аркуш, щоб її можна було рухати */
+      e.stopPropagation();
+      const box=row(),index=[...box.children].indexOf(lifted),list=knownStickers(box.dataset.sig.split(",")),r=lifted.getBoundingClientRect(),id=list[index];
+      if(!id)return;
+      api.row(list.filter((_,k)=>k!==index));
+      add(id,r.left+r.width/2,r.top+r.height/2);
+    }else if(selected>=0)select(-1);
+  },true);
+  if(window.ResizeObserver)new ResizeObserver(()=>draw()).observe(host);
+  const sheet={host,draw,add,act,selected:()=>selected,deselect:()=>select(-1),button:api.button};
+  return sheet;
+}
+const poemSheet=makeSheet($("d-sheet"),()=>$("d-text"),()=>$("d-stks"),{
+  button:"d-stk",
+  get(){const p=selected&&poemById(selected);return p?marksRec(p):null;},
+  save(marks){
+    const p=poemById(selected);
+    if(p.classic)setMeta(p.id,{marks});
+    else store.set("poems",p.id,{...store.get("poems",p.id),marks,updatedAt:Date.now()});
+  },
+  row(list){setStickers(poemById(selected),list);}
+});
+const noteSheet=makeSheet($("w-sheet"),()=>writer.area,()=>$("w-stks"),{
+  button:"w-stk",
+  get:()=>noteId?store.get("notes",noteId):null,
+  save(marks){freshNote=null;patchNote({marks});},
+  row(list){patchNote({stickers:list});}
+});
+function openTray(sheet){
+  if(tray?.sheet===sheet)return;
+  closeTray();
+  tray={sheet,armed:null};
+  document.activeElement?.matches?.("[contenteditable=true],input,textarea")&&document.activeElement.blur();
+  $("tray-list").replaceChildren(...Object.keys(STICKERS).map(id=>el("button",{type:"button","data-id":id,"aria-label":STICKERS[id][0],title:STICKERS[id][0],"aria-pressed":"false"},sticker(id))));
+  $("tray").hidden=false;document.body.classList.add("tray-on");
+  sheet.host.classList.add("sticking");
+  $(sheet.button).setAttribute("aria-pressed","true");
+  paintTray();
+}
+function paintTray(){
+  if(!tray)return;
+  $("tray-edit").hidden=tray.sheet.selected()<0;
+  tray.sheet.host.classList.toggle("armed",!!tray.armed);
+  $("tray-list").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===tray.armed));
+}
+function closeTray(){
+  if(!tray)return;
+  const{sheet}=tray;
+  sheet.host.classList.remove("armed","sticking");$(sheet.button).setAttribute("aria-pressed","false");
+  requestAnimationFrame(()=>sheet.draw());
+  tray=null;sheet.deselect();
+  $("tray").hidden=true;document.body.classList.remove("tray-on");
+}
+$("tray-list").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||!tray)return;
+  /* з клавіатури немає куди «торкнутись»: кладемо посередині видимої частини аркуша */
+  if(e.detail===0){
+    const r=tray.sheet.host.getBoundingClientRect();
+    tray.sheet.add(b.dataset.id,r.left+r.width/2,(Math.max(r.top,0)+Math.min(r.bottom,innerHeight-160))/2)?.focus();
+    return;
+  }
+  tray.armed=tray.armed===b.dataset.id?null:b.dataset.id;paintTray();
+});
+$("tray-edit").addEventListener("click",e=>{const b=e.target.closest("[data-mk]");if(b&&tray)tray.sheet.act(b.dataset.mk);});
+$("tray-done").addEventListener("click",closeTray);
+$("tray").addEventListener("keydown",e=>{if(e.key==="Escape"){const id=tray?.sheet.button;closeTray();$(id)?.focus();}});
+["d-stk","w-stk"].forEach((id,i)=>$(id).addEventListener("click",()=>{
+  const sheet=i?noteSheet:poemSheet;
+  tray?.sheet===sheet?closeTray():openTray(sheet);
+}));
+
+/* дотик по назві чи тексту відкритого вірша веде до редагування */
+["d-title","d-text"].forEach(id=>$(id).addEventListener("click",e=>{
+  const p=poemById(selected);
+  if(!p||p.classic||tray||e.target.closest("a")||!getSelection().isCollapsed)return;
+  openForm(p,p.id);
+}));
+
+/* ---------- «Сторінка №» ---------- */
+function pageCount(section){
+  if(section==="book"){paginate();return bkPages.length-1;}
+  return numbered(section).length;
+}
+function goPage(section,n){
+  if(section==="book"){bkOpenPage(n);return;}
+  const id=numbered(section)[n-1];if(!id)return;
+  if(section==="mine"||section==="library"||section==="queue"){
+    back=section;openPoem(id);
+    back=section;shownSig="";renderPoem();
+  }else openNote(id);
+}
+function pager(host,section){
+  const input=el("input",{type:"text",inputMode:"numeric",pattern:"[0-9]*",maxLength:4,autocomplete:"off",enterKeyHint:"go","aria-label":"Сторінка номер"});
+  let timer=null;
+  const open=()=>{
+    clearTimeout(timer);
+    const n=Number(input.value),name=typeof section==="function"?section():section,max=pageCount(name);
+    if(!input.value)return;
+    if(!n||n>max){toast(max?"Тут сторінки від 1 до "+max:"Тут ще немає сторінок");input.select();return;}
+    input.value="";input.blur();goPage(name,n);
+  };
+  input.addEventListener("input",()=>{
+    clearTimeout(timer);
+    input.value=input.value.replace(/\D/g,"");
+    const n=Number(input.value);
+    if(!input.value)return;
+    /* чекаємо лише тоді, коли за набраним може йти ще одна цифра */
+    const max=pageCount(typeof section==="function"?section():section);
+    timer=setTimeout(open,n&&n*10>max&&n<=max?0:600);
+  });
+  input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();open();}});
+  host.append(el("label",{className:"pager"},"Сторінка №",input));
+}
+pager(document.querySelector("#v-mine .head"),"mine");
+pager(document.querySelector("#v-notes .head"),()=>kind);
+pager(document.querySelector("#v-library .head"),"library");
+const queueTitle=document.querySelector("#v-queue h2"),queueHead=el("div",{className:"head"});
+queueTitle.before(queueHead);queueHead.append(queueTitle);
+pager(queueHead,"queue");
+pager(document.querySelector("#v-book .head"),"book");
+
+/* ---------- додаток на телефоні й ноутбуці ---------- */
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+let installEvent=null;
+function paintInstall(){document.querySelectorAll("[data-install]").forEach(b=>b.hidden=standalone()||!!window.claude);}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e;paintInstall();if($("inst").open)paintInstallDialog();});
+addEventListener("appinstalled",()=>{installEvent=null;document.querySelectorAll("[data-install]").forEach(b=>b.hidden=true);if($("inst").open)$("inst").close();});
+/* запрошення: той самий особистий ключ і ?app, щоб одразу показати встановлення */
+const myKey=()=>local.get("key")||(location.hash.match(/^#k=([\w-]{40,})/)||[])[1]||null;
+const invite=()=>location.origin+location.pathname+"?app"+(myKey()?"#k="+myKey():"");
+/* кроки для цього пристрою й браузера; copy: там, де додаток або інший браузер не побачить ключ */
+function installPlan(){
+  const ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
+  const android=/Android/.test(ua),firefox=/Firefox\/|FxiOS/.test(ua),edge=/Edg\//.test(ua),chrome=!edge&&/Chrome\//.test(ua)&&!/OPR\//.test(ua);
+  const safari=!ios&&!android&&/Safari\//.test(ua)&&!/Chrome|Chromium|Edg|Firefox|OPR/.test(ua);
+  const inApp=!!(window.TelegramWebviewProxy||window.TelegramWebview)||/FBAN|FBAV|FB_IAB|Instagram|Viber|Telegram|Line\/|TikTok|musical_ly|Snapchat|MicroMessenger|Twitter/.test(ua)
+    ||android&&/; wv\)/.test(ua)||ios&&!/Safari\//.test(ua);
+  const share=["Натисніть «Поділитися».","Виберіть «На початковий екран».","Натисніть «Додати»."];
+  const phoneMenu=["Натисніть меню браузера «⋮».","Виберіть «Встановити додаток» або «Додати на головний екран»."];
+  const toBrowser="Скопіюйте посилання, щоб відкрити його в іншому браузері.",toApp="Скопіюйте посилання: якщо додаток попросить, вставте його.";
+  if(inApp)return{steps:ios?["Відкрийте в Safari: вставте скопійоване посилання в адресний рядок.",...share]:["Відкрийте в Chrome: вставте скопійоване посилання в адресний рядок.",...phoneMenu],why:toBrowser};
+  if(installEvent)return{steps:[],go:true};
+  if(ios)return{steps:/CriOS|FxiOS|EdgiOS/.test(ua)?share:["Відкрийте в Safari.",...share],why:toApp};
+  if(android)return{steps:["Відкрийте в Chrome.",...phoneMenu],why:firefox?toBrowser:""};
+  if(firefox)return{steps:/Windows/.test(ua)?["Відкрийте посилання в Microsoft Edge: він уже є на комп’ютері.","Там натисніть «Встановити»."]:["Відкрийте посилання в Safari або Chrome.","Там натисніть «Встановити додаток»."],why:toBrowser};
+  if(safari)return{steps:["У меню вгорі натисніть «Файл».","Виберіть «Додати в Dock».","Натисніть «Додати»."],why:toApp,note:"Потрібна macOS 14 Sonoma або новіша. Якщо такого пункту немає, відкрийте посилання в Chrome."};
+  if(edge)return{steps:["Натисніть «…» угорі праворуч.","Виберіть «Програми» (Apps).","Натисніть «Установити цей сайт як програму» (Install this site as an app)."],note:"Якщо додаток уже встановлено, знайдіть його серед програм комп’ютера."};
+  if(chrome)return{steps:["Натисніть «⋮» угорі праворуч.","Виберіть «Транслювати, зберегти й поділитися» (Cast, save, and share).","Натисніть «Установити сторінку як додаток» (Install page as app)."],note:"Якщо додаток уже встановлено, знайдіть його серед програм комп’ютера."};
+  return{steps:["Відкрийте посилання в Chrome або Microsoft Edge.","Там натисніть «Встановити»."],why:toBrowser};
+}
+function paintInstallDialog(){
+  const plan=installPlan();
+  $("inst-steps").replaceChildren(...plan.steps.map(t=>el("li",{textContent:t})));
+  $("inst-go").hidden=!plan.go;
+  $("inst-link").hidden=!plan.why||!myKey();
+  $("inst-why").textContent=plan.why||"";
+  $("inst-note").textContent=plan.note||"";
+}
+function openInstall(){
+  paintInstallDialog();$("inst-msg").textContent="";
+  if(!$("inst").open)$("inst").showModal();
+}
+document.querySelectorAll("[data-install]").forEach(b=>b.addEventListener("click",openInstall));
+$("inst-close").addEventListener("click",()=>$("inst").close());
+$("inst-go").addEventListener("click",async()=>{
+  const e=installEvent;if(!e)return;
+  $("inst").close();e.prompt();await e.userChoice.catch(()=>{});installEvent=null;
+});
+async function copyInvite(msg,done){
+  try{await navigator.clipboard.writeText(invite());$(msg).textContent=done;}
+  catch(e){$(msg).textContent=invite();}
+}
+$("inst-copy").addEventListener("click",()=>copyInvite("inst-msg","Посилання скопійовано."));
+$("s-invite").addEventListener("click",()=>{
+  if(matchMedia("(pointer:coarse)").matches&&navigator.share)navigator.share({title:APP.name,url:invite()}).catch(()=>{});
+  else copyInvite("s-msg","Запрошення скопійовано.");
+});
+/* приймаємо посилання, сам ключ або ціле повідомлення з ними */
+const keyFrom=s=>{const t=String(s||""),m=t.match(/#k=([\w-]{40,})/)||t.match(/(?:^|[\s:«"(])([\w-]{40,})(?=$|[\s.,;!?»")])/);return m?m[1]:null;};
+/* поле в один рядок склеює рядки повідомлення, тому ключ беремо прямо з буфера */
+document.querySelectorAll("form[data-join] input").forEach(i=>i.addEventListener("paste",e=>{
+  const k=keyFrom(e.clipboardData?.getData("text/plain"));
+  if(k){e.preventDefault();i.value=k;}
+}));
+document.querySelectorAll("form[data-join]").forEach(f=>f.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const input=f.querySelector("input"),msg=f.querySelector("[role=alert]"),button=f.querySelector("[type=submit]");
+  const k=keyFrom(input.value),cloud=store.cloud();
+  if(!k){msg.textContent="Це не схоже на особисте посилання. Скопіюйте його повністю.";return;}
+  if(!cloud){msg.textContent="Тут не вдається нічого зберігати. Перевірте налаштування браузера.";return;}
+  button.disabled=true;msg.textContent="Підключаю…";
+  const result=await cloud.join(k);
+  button.disabled=false;
+  if(result==="expired"){msg.textContent="Це посилання не діє. Перевірте, чи скопіювали його повністю.";return;}
+  input.value="";msg.textContent="";
+  $("join").hidden=true;$("cover").inert=false;
+  toast(result==="idle"?"Підключено, записи завантажені":"Ключ збережено. Записи з’являться, щойно буде зв’язок.");
+}));
+$("join-later").addEventListener("click",()=>{$("join").hidden=true;$("cover").inert=false;});
+$("join-deco").append(sticker("key"),sticker("lavender"));
+paintInstall();
+
+/* оновлення: нову версію пропонуємо, а перед перезавантаженням усе дописуємо */
+if(!window.claude&&"serviceWorker"in navigator&&window.isSecureContext){
+  const had=!!navigator.serviceWorker.controller;let told=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(!had||told)return;told=true;
+    toast("Є нова версія","Оновити",()=>{flushAll();location.reload();},864e5);
+  });
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    const check=()=>{if(!document.hidden)reg.update().catch(()=>{});};
+    document.addEventListener("visibilitychange",check);setInterval(check,18e5);
+  }).catch(()=>{});
+}
 
 /* ---------- замок (лише декорація) ---------- */
 let coverTimer=null;
@@ -4086,7 +4750,7 @@ function paintThemes(){
 }
 function render(){
   renderQueue();
-  const DRAW={mine:renderMine,book:renderBook,library:renderList,poem:renderPoem,notes:renderNotes,write:renderWrite,authors:()=>{renderAuthors();renderQuick();}};
+  const DRAW={mine:renderMine,book:()=>renderBook(),library:renderList,poem:renderPoem,notes:renderNotes,write:renderWrite,authors:()=>{renderAuthors();renderQuick();}};
   visible.slice().forEach(v=>{if(visible.includes(v))DRAW[v]?.();});
 }
 /* чернетки новіших записів із іншого пристрою: відкриту форму оновлюємо лише коли в ній не пишуть */
@@ -4101,7 +4765,7 @@ store.onChange(()=>{
   render();refreshForm();
   if($("find").open&&!$("find").contains(document.activeElement))renderFind();
   if(air.open){
-    const p=poemById(air.id);
+    const p=airItem(air.id);
     if(!p){closeAir();return;}
     const n=$("a-note-text");
     if(document.activeElement!==n&&!noteTimer)n.value=meta(air.id).note;
@@ -4157,7 +4821,6 @@ $("d-note").addEventListener("input",e=>scheduleNote(e.target.dataset.id,e.targe
 $("d-note").addEventListener("blur",flushNote);
 $("a-note-text").addEventListener("input",e=>scheduleNote(e.target.dataset.id,e.target.value));
 $("a-note-text").addEventListener("blur",flushNote);
-$("d-stk").addEventListener("click",()=>{const p=poemById(selected);openPicker(stickersOf(p),list=>setStickers(poemById(p.id),list),()=>setStickers(poemById(p.id),null));});
 $("d-edit").addEventListener("click",()=>{const p=poemById(selected);if(p)openForm(p,p.id);});
 $("d-move").addEventListener("click",()=>{
   const r={...store.get("poems",selected)},was=!!r.own;
@@ -4196,20 +4859,38 @@ $("w-copy").addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(t);$("w-msg").textContent="Текст скопійовано.";}
   catch(e){const r=document.createRange();r.selectNodeContents(writer.area);getSelection().removeAllRanges();getSelection().addRange(r);$("w-msg").textContent="Текст виділено, скопіюйте вручну.";}
 });
-$("w-stk").addEventListener("click",()=>{const id=noteId;openPicker(store.get("notes",id)?.stickers,list=>{if(noteId===id){freshNote=null;patchNote({stickers:list});}},null);});
 $("e-stk").addEventListener("click",()=>openPicker(store.get("state","ether")?.stickers,list=>setMeta("ether",{stickers:list}),null));
+$("w-air").addEventListener("click",()=>openAir(noteId));
 $("stk-auto").addEventListener("click",()=>{pick.auto();$("stk").close();if(view==="add")paintFormStickers();});
 $("stk-done").addEventListener("click",()=>$("stk").close());
-$("bk-set").addEventListener("click",e=>{const b=e.target.closest("[data-set]");if(!b)return;bkSet=b.dataset.set;local.set("book",bkSet);bkPos=0;bkViews=[];renderBook(true);});
+$("bk-mode").addEventListener("click",e=>{
+  const b=e.target.closest("[data-mode]");if(!b)return;
+  bkMode=b.dataset.mode;local.set("bkmode",bkMode);bkSig="";
+  show("book",view==="book");
+  renderBook(true);
+});
 $("bk-prev").addEventListener("click",()=>turn(-1));
 $("bk-next").addEventListener("click",()=>turn(1));
 $("bk-toc").addEventListener("click",()=>{const to=viewOf(1),dir=to-bkPos;if(dir){bkPos=to;drawSpread(dir);}});
 $("bk-air").addEventListener("click",e=>openAir(e.currentTarget.dataset.id));
-$("bk-open").addEventListener("click",e=>openPoem(e.currentTarget.dataset.id));
+$("bk-edit").addEventListener("click",e=>openNote(e.currentTarget.dataset.id));
+$("bk-new").addEventListener("click",newChapter);
+$("bk-first").addEventListener("click",newChapter);
+$("bk-name").addEventListener("click",renameBook);
+$("bkname-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  setMeta("book",{title:$("bkname-input").value.trim()});
+  $("bkname").close();bkSig="";render();
+});
+$("bkname-close").addEventListener("click",()=>$("bkname").close());
 $("bk-stage").addEventListener("click",e=>{
   const b=e.target.closest(".toc button");
   if(b){const to=viewOf(bkStart[b.dataset.id]),dir=to-bkPos;bkPos=to;drawSpread(dir||1);return;}
-  if(e.target.closest(".leaf.hard"))turn(1);
+  if(e.target.closest(".bk-cover-title")){renameBook();return;}
+  if(e.target.closest(".leaf.hard")){turn(1);return;}
+  /* дотик по сторінці розділу веде до його редагування */
+  const leaf=e.target.closest(".leaf[data-id]");
+  if(leaf&&getSelection().isCollapsed)openNote(leaf.dataset.id);
 });
 let touch=null;
 $("bk-stage").addEventListener("touchstart",e=>touch=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null,{passive:true});
@@ -4218,7 +4899,7 @@ $("bk-stage").addEventListener("touchend",e=>{
   const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;
   if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4)turn(dx<0?1:-1);
 },{passive:true});
-document.fonts?.addEventListener("loadingdone",()=>{if(view==="book")renderBook();});
+document.fonts?.addEventListener("loadingdone",()=>{fontGen++;if(visible.includes("book"))renderBook();});
 
 $("queue-start").addEventListener("click",()=>{const id=queueIds()[0];if(id)openAir(id);});
 $("b-copy").addEventListener("click",copyBackup);
@@ -4271,7 +4952,12 @@ if(draft){quick.set(draft.text||"",draft.html);$("k-title").value=draft.title||"
 openQuick(wide()||!!draft);
 $("app").inert=!document.documentElement.classList.contains("opened");
 paintThemes();fillForm(local.get("draft-form")||{own:true});setFontView();applyCfg();show("mine");
-store.init();
+/* установлений додаток має окреме сховище: без ключа одразу просимо посилання */
+store.init().then(()=>{
+  if(standalone()&&store.cloud()&&!store.cloud().connected()){$("join").hidden=false;$("cover").inert=true;}
+  /* запрошення ?app: вікно встановлення одразу, поверх обкладинки */
+  else if(new URLSearchParams(location.search).has("app")&&!standalone()&&!window.claude)openInstall();
+});
 </script>
 </body>
 </html>
